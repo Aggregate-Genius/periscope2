@@ -19,17 +19,29 @@
 #
 # Or in an R session started in the package root:
 #   source("tests/e2e/run_app.R")
+#   run_app()           # lists the test apps
 #   run_app("alerts")
 
-run_app <- function(app,
+test_apps <- function(pkg_root = ".") {
+    basename(dirname(Sys.glob(file.path(pkg_root, "tests", "e2e", "*", "program"))))
+}
+
+run_app <- function(app            = NULL,
                     port           = NULL,
                     pkg_root       = ".",
                     launch_browser = interactive()) {
+    apps <- test_apps(pkg_root)
+
+    if (is.null(app)) {
+        message("Test apps: ", paste(apps, collapse = ", "), "\n",
+                "Run one with run_app(\"<app>\").")
+        return(invisible(apps))
+    }
+
     apps_dir    <- file.path(pkg_root, "tests", "e2e")
     program_dir <- file.path(apps_dir, app, "program")
 
     if (!dir.exists(program_dir)) {
-        apps <- basename(dirname(Sys.glob(file.path(apps_dir, "*", "program"))))
         stop("No test app '", app, "' in ", apps_dir, ". Available: ",
              paste(apps, collapse = ", "), call. = FALSE)
     }
@@ -64,7 +76,8 @@ run_app <- function(app,
 if (!interactive() && sys.nframe() == 0L) {
     args <- commandArgs(trailingOnly = TRUE)
     if (length(args) < 1) {
-        stop("Usage: Rscript tests/e2e/run_app.R <app> [port]", call. = FALSE)
+        stop("Usage: Rscript tests/e2e/run_app.R <app> [port]\n",
+             "Test apps: ", paste(test_apps(), collapse = ", "), call. = FALSE)
     }
     run_app(app = args[1], port = if (length(args) > 1) args[2] else NULL)
 }

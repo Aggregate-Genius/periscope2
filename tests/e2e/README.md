@@ -23,6 +23,7 @@ Then open http://127.0.0.1:8102. Or, in an R session started in the package root
 
 ```r
 source("tests/e2e/run_app.R")
+run_app()           # lists the test apps
 run_app("alerts")
 ```
 
