@@ -50,7 +50,7 @@ The package's JavaScript and CSS are copied into each generated app's `www/js/cu
 The package JavaScript provides:
 
 - the header busy indicator (`div.periscope-busy-ind`), shown when Shiny has been busy for 250ms
-- `initializeReactTableTooltips()`, the tooltips on `downloadableReactTable` download buttons
+- `initializeReactTableTooltips()`, the tooltips on `downloadableReactTable` download buttons. It runs once on page load, so tables added later get no tooltips unless the app calls it again
 - the `pcreate-alert` custom message handler used by `createPSAlert()`
 
 ### Target for 0.5.0
@@ -58,7 +58,8 @@ The package JavaScript provides:
 Work is underway to change this. Do not apply these targets to code that has not been migrated yet unless the task asks for it.
 
 - Package code moves to `inst/www/periscope2.js` and `inst/www/periscope2.css`, loaded automatically through an `htmltools::htmlDependency`. Generated apps' `custom.js` and `custom.css` hold only app code.
-- `periscope2.js` is an ES module. It exposes its public functions on `window.periscope2`. `initializeReactTableTooltips()` stays as a deprecated global alias in 0.5.0 and is removed in 0.6.0.
+- `periscope2.js` is an ES module and exposes nothing globally. Do not add globals or a `window.periscope2` object without a decision to make something public.
+- Download button tooltips are set up automatically, including for tables added after the page loads. `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 that only logs a warning that it is no longer needed, and is removed in 0.6.0.
 - Extension packages that build on periscope2 register their own files with `register_extension()`. Nothing in periscope2 names a particular extension.
 
 JavaScript standards:
