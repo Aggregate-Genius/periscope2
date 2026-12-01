@@ -2,21 +2,13 @@
 
 ## New Features
 
-### periscope2 (development version)
-
-* Made DT an optional dependency:
-  * `downloadableTableUI()` and `downloadableTable()` stop with a clear message asking to install DT when it is not installed.
-  * `create_application(sample_app = TRUE)` warns about any packages the sample application needs that are not installed (including DT), with the `install.packages()` command to install them.
-* `downloadableReactTable()`:
-  * Added a new `state_names` parameter to specify which `reactable` state values to track (`"page"`, `"pageSize"`, `"pages"`, `"sorted"`, `"selected"`), supporting exact case sensitivity, `NULL` inputs to track no states, and robust validation with graceful fallback defaults.
+* Made DT an optional dependency.
+* `downloadableReactTable()` has a new `state_names` parameter to choose which `reactable` state values are tracked.
 
 ## Bug Fixes
 
 * `downloadableReactTable()`:
-  * Fixed tables whose data has columns but zero rows not being shown at all. 
-  They now show the column headers and reactable's "No rows found" message, with all the table arguments 
-  (search, height, striping, row selection and `table_options`) applied, and keep them when rows are added later, 
-  including via `reactable::updateReactable()`.
+  * Tables whose data has columns but zero rows are now shown, with their column headers and table options, instead of not being shown at all.
   * The download button is now shown when `download_data_fxns` are supplied, even when the table has zero rows.
 
 -----
