@@ -661,6 +661,30 @@ for (case in names(state_names_cases)) {
 }
 
 
+test_that("downloadableReactTable - duplicated state_names give one table_state entry each", {
+    testServer(downloadableReactTable,
+               args = list(table_data  = reactiveVal(mtcars),
+                           pagination  = TRUE,
+                           state_names = c("page", "sorted", "page", "page")), {
+        session$flushReact()
+        mount_table(session)
+        set_table_state(session, "sorted", list(mpg = "asc"))
+        expect_equal(names(session$returned()$table_state), c("page", "sorted"))
+        expect_equal(session$returned()$table_state$page, 1L)
+    })
+
+    # duplicates of a single name are treated as that one name
+    testServer(downloadableReactTable,
+               args = list(table_data  = reactiveVal(mtcars),
+                           pagination  = TRUE,
+                           state_names = c("page", "page")), {
+        session$flushReact()
+        mount_table(session)
+        expect_equal(session$returned()$table_state, list(page = 1L))
+    })
+})
+
+
 state_interactions <- list(page     = 2L,
                            pageSize = 25L,
                            pages    = 2L,
