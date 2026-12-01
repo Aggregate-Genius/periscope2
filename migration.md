@@ -50,7 +50,7 @@ All three are released together in 0.5.0.
 - With that fix, `initializeReactTableTooltips()` does nothing except log, once per page, a console warning: "periscope2: initializeReactTableTooltips() is deprecated and no longer needed. Download button tooltips are now set up automatically, including for tables added after the page loads. Remove this call. The function will be removed in periscope2 0.6.0."
 - The tooltip fix is a behavior change, so it lands in Task 3 with its tests, not in the restructure.
 - The tooltip fix covers only `downloadableReactTable` download buttons. `downloadableTable` and `downloadablePlot` download buttons keep the browser's plain tooltip, as today.
-- The README states the minimum browsers: Edge/Chrome 94 and Safari 15.4.
+- The README states the minimum browsers: Chrome/Edge 94, Firefox 93 and Safari 16.4, the first versions that support all of ES2022 (from MDN's compatibility data).
 - Node tooling (`package.json`, ESLint, Prettier, Vitest and Playwright configs) lives at the repo root. Each file is excluded from the R package build, and `node_modules/` is git-ignored.
 - Vitest loads the jQuery and Bootstrap files that bs4Dash ships, so tests use the versions apps load.
 - CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The `Playwright-tests` job is added with the test apps: it runs on `rocker/verse:latest`, installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`. The linter and Vitest jobs come with Task 3.

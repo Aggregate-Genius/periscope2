@@ -77,7 +77,8 @@ JavaScript standards:
 - Use `const`/`let`, arrow functions, template literals and optional chaining. No `var` and no undeclared variables.
 - Keep jQuery. Bootstrap 4 and bs4Dash depend on it.
 - Use Shiny's events (`shiny:busy`, `shiny:idle`, ...) in place of polling.
-- Supported browsers: current Chrome, Edge, Firefox and Safari, with a minimum of Edge/Chrome 94 and Safari 15.4.
+- Supported browsers: current Chrome, Edge, Firefox and Safari, with a minimum of Chrome/Edge 94, Firefox 93 and Safari 16.4, the first versions that support all of ES2022.
+- Do not use top-level `await`. Safari before 27 supports it only partly when several modules import a module that uses it.
 
 JavaScript tests:
 
