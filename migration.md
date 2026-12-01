@@ -23,7 +23,7 @@ All three are released together in 0.5.0.
 
 - Package code moves to `inst/www/periscope2.js` and `inst/www/periscope2.css`.
 - They are loaded as one `htmltools::htmlDependency`, attached in `create_application_dashboard()`, so existing apps need no `ui.R` change.
-- `periscope2.js` is an ES module, so it runs after the app's `custom.js`. App code that uses package code must run inside `$(document).ready(...)`. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
+- `periscope2.js` is an ES module, so it runs after the app's `custom.js`. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
 - Package CSS loads before the app's CSS, so apps can override it.
 - Extension packages register their own JavaScript and CSS with `register_extension()`. These load after periscope2's files and before the app's. Nothing in periscope2 names a particular extension.
 - `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 and is removed in 0.6.0. Until the tooltip fix lands (see Tests and modernization), it keeps running the current setup.
@@ -33,8 +33,9 @@ All three are released together in 0.5.0.
 
 - A startup check detects the old package section in `custom.js`/`custom.css`, and uses of the global `initializeReactTableTooltips()`, and shows a one-time R console warning pointing to the upgrade guide.
 - The upgrade guide tells users to delete their calls to `initializeReactTableTooltips()`, since the function is no longer needed: periscope2 now sets up download button tooltips automatically, including on tables added after the page loads, which is the case apps called it for. Calls left in place fail once it is removed in 0.6.0.
-- An upgrade guide, with instructions an AI agent can follow, replaces the planned `upgrade_application()` function.
-- Extension packages can register their past template versions through `register_extension()`, so the check covers their apps too.
+- An upgrade guide, with instructions an AI agent can follow, replaces the planned `upgrade_application()` function. It is a new vignette, `migrate_to_v0_5_0`, like the existing `migrate_to_v0_2_0`.
+- The startup check finds old code by its start and end markers only. There is no table of known versions, because nothing deletes sections automatically.
+- Extension packages register the start and end markers of the blocks their earlier versions put in apps' files through `register_extension()`, inside or outside the periscope2 section, so the check covers their apps too.
 
 ### Tests and modernization
 
@@ -111,3 +112,4 @@ None.
 Decisions made during the work, newest last.
 
 - Load order confirmed: `periscope2.js` loads as an ES module, after the app's `custom.js`, as proposed.
+- The startup check uses markers only, with no known-versions table. Extensions register markers, not the texts of their old sections.
