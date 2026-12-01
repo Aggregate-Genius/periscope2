@@ -77,8 +77,8 @@ The first is fixed in the restructure, because strict mode requires it. The othe
 
 - `busyTimeout` is never declared, so it becomes a global. This is an error in strict mode, which applies once the file is a module.
 - While Shiny is busy, every 100ms poll starts a new 250ms timer and overwrites `busyTimeout`, so only the last timer is ever cleared.
-- The busy check compares the whole `class` attribute of `<html>` to `'shiny-busy'`, so it fails if any other class is on `<html>`.
-- The indicator is set to `display: inline-flex` before `fadeIn(500)`, so the fade probably never shows.
+- The busy check compares the whole `class` attribute of `<html>` to `'shiny-busy'`, so it fails if any other class is on `<html>`. **(confirmed)** In the `busy_indicator` test app, adding a class to `<html>` stops the indicator from showing.
+- The indicator is set to `display: inline-flex` before `fadeIn(500)`, so the fade never shows. **(confirmed)** We don't need the fade: remove the `fadeIn(500)` call and show the indicator straight away.
 
 ### Alerts (`pcreate-alert` handler)
 
