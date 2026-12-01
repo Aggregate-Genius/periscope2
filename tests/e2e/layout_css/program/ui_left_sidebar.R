@@ -1,4 +1,4 @@
-# Example app: page layout and package CSS
+# Test app: page layout and package CSS
 
 add_ui_left_sidebar(sidebar_elements = list(
                         shiny::tags$p("Left sidebar"),

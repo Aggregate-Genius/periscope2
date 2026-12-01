@@ -1,4 +1,4 @@
-# Example app: header busy indicator
+# Test app: header busy indicator
 
 tasks_done <- shiny::reactiveVal(0)
 

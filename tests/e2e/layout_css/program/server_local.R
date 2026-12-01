@@ -1,4 +1,4 @@
-# Example app: page layout and package CSS
+# Test app: page layout and package CSS
 
 layout_plot <- function() {
     ggplot2::ggplot(layout_table_data(), ggplot2::aes(x = area, y = total)) +

@@ -17,7 +17,7 @@ All three are released together in 0.5.0.
 - The team works with Claude Code and opencode. Both read AGENTS.md (Claude Code through CLAUDE.md), so no other tool-specific setup goes in the repo.
 - This file is committed on the work branches so the team and their agents share it. It is excluded from the R package build and deleted before 0.5.0 is released.
 - Each step is its own pull request into `can-dev`.
-- The `tests/example/` apps and a Playwright baseline on the current JavaScript come first, before the restructure, so they can show the restructure did not change behavior.
+- The `tests/e2e/` test apps and a Playwright baseline on the current JavaScript come first, before the restructure, so they can show the restructure did not change behavior.
 
 ### Restructure
 
@@ -53,19 +53,19 @@ All three are released together in 0.5.0.
 - The README states the minimum browsers: Edge/Chrome 94 and Safari 15.4.
 - Node tooling (`package.json`, ESLint, Prettier, Vitest and Playwright configs) lives at the repo root. Each file is excluded from the R package build, and `node_modules/` is git-ignored.
 - Vitest loads the jQuery and Bootstrap files that bs4Dash ships, so tests use the versions apps load.
-- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The `Playwright-tests` job is added with the example apps: it runs on `rocker/verse:latest`, installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`. The linter and Vitest jobs come with Task 3.
+- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The `Playwright-tests` job is added with the test apps: it runs on `rocker/verse:latest`, installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`. The linter and Vitest jobs come with Task 3.
 - Playwright in CI checks page content and behavior only. Screenshot comparison against reference images is a local, Claude-assisted review step, because fonts render differently on Mac and Linux.
-- Small example apps for functional tests and manual checks live in `tests/example/`, and AGENTS.md points to them as the reference for each feature.
-- The example apps run against the package source (`pkgload::load_all()`), not the installed periscope2, so there is no reinstall before a run.
-- Playwright (`@playwright/test` 1.65.1, pinned) runs the example app tests with Chromium at 1920×1080, one test at a time. `npm run test:e2e` runs the tests, `npm run screenshots` saves the `layout_css` screenshots. Reference screenshots are committed in `tests/example/layout_css/screenshots/reference/`.
+- Small test apps for end-to-end tests and manual checks live in `tests/e2e/`, and AGENTS.md points to them as the reference for each feature.
+- The test apps run against the package source (`pkgload::load_all()`), not the installed periscope2, so there is no reinstall before a run.
+- Playwright (`@playwright/test` 1.65.1, pinned) runs the test app tests with Chromium at 1920×1080, one test at a time. `npm run test:e2e` runs the tests, `npm run screenshots` saves the `layout_css` screenshots. Reference screenshots are committed in `tests/e2e/layout_css/screenshots/reference/`.
 
 ## Bugs to fix
 
-Found by reading the current package JavaScript. Bugs marked **(confirmed)** were seen in a browser with the `tests/example/` apps. Writing the tests should confirm the rest. Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
+Found by reading the current package JavaScript. Bugs marked **(confirmed)** were seen in a browser with the `tests/e2e/` apps. Writing the tests should confirm the rest. Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
 
 ### When each bug is fixed
 
-- **Example apps and Playwright baseline:** no fixes. Tests of known-broken behavior are written for the correct behavior and marked as expected failures (`test.fail()`), or left out, so a later fix doesn't show up as a test failure.
+- **Test apps and Playwright baseline:** no fixes. Tests of known-broken behavior are written for the correct behavior and marked as expected failures (`test.fail()`), or left out, so a later fix doesn't show up as a test failure.
 - **Restructure (Task 1):** only the undeclared `busyTimeout` and `title`, because strict mode turns them into errors.
 - **Unit tests (Task 3):** no fixes, but writing the tests confirms each bug. Tests of buggy behavior are written for the correct behavior and marked as expected failures (`it.fails`). Remove a marker when its fix lands.
 - **Bug fixes (Task 3), after the unit tests and before modernization:** one pull request per area, alerts then download button tooltips (the tooltip change). Fixing an area before its syntax is modernized means its tests pass before the syntax changes, and keeps bug-fix diffs separate from syntax diffs.
@@ -86,7 +86,7 @@ The first is fixed in the restructure, because strict mode requires it. The othe
 - The close-button click handler calls `$(this).parent.attr('id')` (missing `()`), which throws a `TypeError` on every click. **(confirmed)**
 - The same handler uses the selector `` `#${alertId}.` ``, which has a stray trailing `.` and is invalid.
 - Each new alert binds another click handler to every close button on the page, so older alerts collect duplicate handlers.
-- That click handler may be unneeded: Bootstrap 4 fires `closed.bs.alert` itself when an alert is dismissed. **(confirmed)** In the `alerts` example app, closing an alert still sends `FALSE` to the server even though the handler throws, so Bootstrap's own event is enough. Remove the handler, and the three bugs above with it.
+- That click handler may be unneeded: Bootstrap 4 fires `closed.bs.alert` itself when an alert is dismissed. **(confirmed)** In the `alerts` test app, closing an alert still sends `FALSE` to the server even though the handler throws, so Bootstrap's own event is enough. Remove the handler, and the three bugs above with it.
 - Alerts created with `selector` in place of `id` don't work properly, because three steps still use `message.id`, which is undefined then:
   - the duplicate check never finds an existing alert, so duplicates are allowed
   - `Shiny.setInputValue()` gets an undefined input name, so Shiny logs "Can't set input with empty name" and the server never gets a value **(confirmed)**

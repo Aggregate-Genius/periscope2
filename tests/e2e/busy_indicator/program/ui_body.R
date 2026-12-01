@@ -1,5 +1,5 @@
-# Example app: header busy indicator
-# Run from the package root: Rscript tests/example/run_example.R busy_indicator
+# Test app: header busy indicator
+# Run from the package root: Rscript tests/e2e/run_app.R busy_indicator
 
 add_ui_body(list(
     bs4Dash::box(

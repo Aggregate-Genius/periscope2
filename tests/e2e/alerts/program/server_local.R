@@ -1,4 +1,4 @@
-# Example app: alerts created with createPSAlert()
+# Test app: alerts created with createPSAlert()
 
 alert_ids <- c("alert_primary", "alert_success", "alert_info", "alert_warning", "alert_danger",
                "alert_untitled", "alert_not_closable", "alert_width", "alert_selector",

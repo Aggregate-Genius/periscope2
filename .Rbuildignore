@@ -17,7 +17,7 @@
 ^\.claude$
 ^AGENTS\.md$
 ^CLAUDE\.md$
-^tests/example$
+^tests/e2e$
 ^package\.json$
 ^package-lock\.json$
 ^node_modules$

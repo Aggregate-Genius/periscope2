@@ -112,7 +112,7 @@ jobs:
 
 
 
-  # Functional tests: runs the Playwright tests against the example apps in tests/example/.
+  # Functional tests: runs the Playwright tests against the test apps in tests/e2e/.
   # Needs R with the package's dependencies (the apps run from the package source with
   # pkgload::load_all()) plus Node and Chromium.
   Playwright-tests:

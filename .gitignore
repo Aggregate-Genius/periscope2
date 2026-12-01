@@ -48,4 +48,4 @@ tests/testthat/*/log/
 node_modules/
 test-results/
 playwright-report/
-tests/example/*/screenshots/current/
+tests/e2e/*/screenshots/current/

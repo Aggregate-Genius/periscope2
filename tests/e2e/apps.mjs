@@ -1,4 +1,4 @@
-// Example apps and the port each one runs on, shared by playwright.config.mjs and the tests.
+// Test apps and the port each one runs on, shared by playwright.config.mjs and the tests.
 
 export const apps = {
   busy_indicator: 8101,

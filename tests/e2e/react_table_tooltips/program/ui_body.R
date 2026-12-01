@@ -1,5 +1,5 @@
-# Example app: download button tooltips on downloadableReactTable
-# Run from the package root: Rscript tests/example/run_example.R react_table_tooltips
+# Test app: download button tooltips on downloadableReactTable
+# Run from the package root: Rscript tests/e2e/run_app.R react_table_tooltips
 #
 # A styled tooltip is white with dark text, above the button. Without a
 # Bootstrap tooltip, the browser shows its own plain tooltip after a delay,

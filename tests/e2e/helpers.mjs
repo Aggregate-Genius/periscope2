@@ -1,9 +1,9 @@
-// Shared helpers for the example app tests.
+// Shared helpers for the e2e app tests.
 
 import { expect } from '@playwright/test';
 import { appUrl } from './apps.mjs';
 
-// Opens an example app and waits until Shiny is connected and idle,
+// Opens a test app and waits until Shiny is connected and idle,
 // and the waiter loading screen is gone.
 export async function openApp(page, app) {
   await page.goto(appUrl(app));

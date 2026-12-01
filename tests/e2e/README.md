@@ -1,29 +1,29 @@
-# Example apps
+# End-to-end test apps
 
-Small apps that each show one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
+Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
 
-Each app folder holds only that app's own files under `program/`. `run_example.R` builds a complete app each time:
+Each app folder holds only that app's own files under `program/`. `run_app.R` builds a complete app each time:
 
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
-2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the example has `ui_left_sidebar.R` or `ui_right_sidebar.R`
-3. copies the example's `program/` files over the generated ones
+2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
+3. copies the test app's `program/` files over the generated ones
 4. runs the app
 
-The package JavaScript and CSS reach the apps exactly as they reach any generated app, so example apps must not include `www/` files.
+The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps must not include `www/` files.
 
 ## Running an app
 
 From the package root:
 
 ```bash
-Rscript tests/example/run_example.R alerts 8102
+Rscript tests/e2e/run_app.R alerts 8102
 ```
 
 Then open http://127.0.0.1:8102. Or, in an R session started in the package root:
 
 ```r
-source("tests/example/run_example.R")
-run_example("alerts")
+source("tests/e2e/run_app.R")
+run_app("alerts")
 ```
 
 Each app shows its instructions on the page.
@@ -55,7 +55,7 @@ npm run test:e2e                  # about 1.5 minutes
 
 Run only one Playwright run at a time in a checkout: runs share the app ports and `test-results/`, and break each other.
 
-Playwright starts each app with `run_example.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
+Playwright starts each app with `run_app.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
 
 Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug. Playwright shows them as `✘` and counts them as passed while the bug is there. When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
 
@@ -71,4 +71,4 @@ saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/curre
 
 ## Adding an app
 
-Create `tests/example/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
+Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.

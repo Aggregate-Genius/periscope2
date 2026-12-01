@@ -1,4 +1,4 @@
-# Example app: download button tooltips on downloadableReactTable
+# Test app: download button tooltips on downloadableReactTable
 
 table_data <- function() {
     data.frame(name  = c("alpha", "beta", "gamma"),

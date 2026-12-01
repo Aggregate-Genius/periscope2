@@ -1,5 +1,5 @@
-# Example app: alerts created with createPSAlert()
-# Run from the package root: Rscript tests/example/run_example.R alerts
+# Test app: alerts created with createPSAlert()
+# Run from the package root: Rscript tests/e2e/run_app.R alerts
 #
 # Each button creates one alert in the area next to it. The table on the
 # right shows the value the server receives for each alert: TRUE once it is
