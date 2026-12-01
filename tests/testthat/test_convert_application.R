@@ -35,22 +35,16 @@ expect_converted_application <- function(location,
     unlink(location, TRUE)
 }
 
-# creates a temp directory, copies the sample_app to this directory and returns the path of the temp app
+# creates an application from the current templates in a new temp directory and returns its path
 create_app_tmp_dir <- function(left_sidebar = TRUE, right_sidebar = FALSE) {
-    app_name     <- "sample_app_both_sidebars"
+    app_temp.dir <- tempfile("convert_app_")
+    dir.create(app_temp.dir)
 
-    if (left_sidebar && !right_sidebar) {
-        app_name <- "sample_app_left_sidebar"
-    } else if (!left_sidebar && right_sidebar) {
-        app_name <- "sample_app_right_sidebar"
-    } else if (!left_sidebar && !right_sidebar) {
-        app_name <- "sample_app_no_both_sidebars"
-    }
-
-
-    app_temp.dir <- tempdir()
-    file.copy(app_name, app_temp.dir, recursive = TRUE)
-    file.path(app_temp.dir, app_name)
+    suppressMessages(create_application(name          = "app",
+                                        location      = app_temp.dir,
+                                        left_sidebar  = left_sidebar,
+                                        right_sidebar = right_sidebar))
+    file.path(app_temp.dir, "app")
 }
 
 ## left_sidebar tests
