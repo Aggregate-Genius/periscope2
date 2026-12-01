@@ -23,7 +23,7 @@ All three are released together in 0.5.0.
 
 - Package code moves to `inst/www/periscope2.js` and `inst/www/periscope2.css`.
 - They are loaded as one `htmltools::htmlDependency`, attached in `create_application_dashboard()`, so existing apps need no `ui.R` change.
-- `periscope2.js` is an ES module. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
+- `periscope2.js` is an ES module, so it runs after the app's `custom.js`. App code that uses package code must run inside `$(document).ready(...)`. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
 - Package CSS loads before the app's CSS, so apps can override it.
 - Extension packages register their own JavaScript and CSS with `register_extension()`. These load after periscope2's files and before the app's. Nothing in periscope2 names a particular extension.
 - `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 and is removed in 0.6.0. Until the tooltip fix lands (see Tests and modernization), it keeps running the current setup.
@@ -104,8 +104,10 @@ Not a bug: an earlier note said the first popup is unstyled, because the handler
 
 ## Open questions
 
-- [ ] Load order: package module after the app's `custom.js`. Proposed as a module, pending Todd's reply
+None.
 
 ## Decision log
 
 Decisions made during the work, newest last.
+
+- Load order confirmed: `periscope2.js` loads as an ES module, after the app's `custom.js`, as proposed.
