@@ -46,20 +46,22 @@ All three are released together in 0.5.0.
 - Bugs found while writing tests are fixed separately (see Bugs to fix).
 - Modernize in small steps, re-running the tests after each. jQuery stays.
 - The busy indicator's polling is replaced with Shiny's busy and idle events.
-- Download button tooltips are set up once on the page body with Bootstrap's `selector` option, so tables added after the page loads (for example through `renderUI`) get tooltips without any app code. This also fixes react tables with a single download type getting no tooltip, and the first popup being unstyled. The popup is tagged with `data-tooltip-for` on `inserted.bs.tooltip`, not `show.bs.tooltip`.
+- Download button tooltips are set up once on the page body with Bootstrap's `selector` option, so tables added after the page loads (for example through `renderUI`) get tooltips without any app code. This also fixes react tables with a single download type getting no tooltip. The popup is tagged with `data-tooltip-for` on `inserted.bs.tooltip`, not `show.bs.tooltip`, so it is styled however the tooltip is opened.
 - With that fix, `initializeReactTableTooltips()` does nothing except log, once per page, a console warning: "periscope2: initializeReactTableTooltips() is deprecated and no longer needed. Download button tooltips are now set up automatically, including for tables added after the page loads. Remove this call. The function will be removed in periscope2 0.6.0."
 - The tooltip fix is a behavior change, so it lands in Task 3 with its tests, not in the restructure.
 - The tooltip fix covers only `downloadableReactTable` download buttons. `downloadableTable` and `downloadablePlot` download buttons keep the browser's plain tooltip, as today.
 - The README states the minimum browsers: Edge/Chrome 94 and Safari 15.4.
 - Node tooling (`package.json`, ESLint, Prettier, Vitest and Playwright configs) lives at the repo root. Each file is excluded from the R package build, and `node_modules/` is git-ignored.
 - Vitest loads the jQuery and Bootstrap files that bs4Dash ships, so tests use the versions apps load.
-- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The Playwright job needs R with periscope2 installed, plus Node and browsers.
+- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The `Playwright-tests` job is added with the example apps: it runs on `rocker/verse:latest`, installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`. The linter and Vitest jobs come with Task 3.
 - Playwright in CI checks page content and behavior only. Screenshot comparison against reference images is a local, Claude-assisted review step, because fonts render differently on Mac and Linux.
 - Small example apps for functional tests and manual checks live in `tests/example/`, and AGENTS.md points to them as the reference for each feature.
+- The example apps run against the package source (`pkgload::load_all()`), not the installed periscope2, so there is no reinstall before a run.
+- Playwright (`@playwright/test` 1.65.1, pinned) runs the example app tests with Chromium at 1920×1080, one test at a time. `npm run test:e2e` runs the tests, `npm run screenshots` saves the `layout_css` screenshots. Reference screenshots are committed in `tests/example/layout_css/screenshots/reference/`.
 
 ## Bugs to fix
 
-Found by reading the current package JavaScript. Not yet confirmed in a browser; writing the tests should confirm each one. Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
+Found by reading the current package JavaScript. Bugs marked **(confirmed)** were seen in a browser with the `tests/example/` apps. Writing the tests should confirm the rest. Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
 
 ### When each bug is fixed
 
@@ -81,23 +83,24 @@ The first is fixed in the restructure, because strict mode requires it. The othe
 ### Alerts (`pcreate-alert` handler)
 
 - `title` is never declared, so it becomes a global. Same strict-mode error as `busyTimeout`.
-- The close-button click handler calls `$(this).parent.attr('id')` (missing `()`), which throws a `TypeError` on every click.
+- The close-button click handler calls `$(this).parent.attr('id')` (missing `()`), which throws a `TypeError` on every click. **(confirmed)**
 - The same handler uses the selector `` `#${alertId}.` ``, which has a stray trailing `.` and is invalid.
 - Each new alert binds another click handler to every close button on the page, so older alerts collect duplicate handlers.
-- That click handler may be unneeded: Bootstrap 4 fires `closed.bs.alert` itself when an alert is dismissed. If a browser check confirms this, remove the handler and the three bugs above with it.
+- That click handler may be unneeded: Bootstrap 4 fires `closed.bs.alert` itself when an alert is dismissed. **(confirmed)** In the `alerts` example app, closing an alert still sends `FALSE` to the server even though the handler throws, so Bootstrap's own event is enough. Remove the handler, and the three bugs above with it.
 - Alerts created with `selector` in place of `id` don't work properly, because three steps still use `message.id`, which is undefined then:
   - the duplicate check never finds an existing alert, so duplicates are allowed
-  - `Shiny.setInputValue()` gets an undefined input name
+  - `Shiny.setInputValue()` gets an undefined input name, so Shiny logs "Can't set input with empty name" and the server never gets a value **(confirmed)**
   - closing the alert never reaches the server
-- An unknown or missing `status` leaves the icon class as `fa-undefined`. Minor.
+- An unknown or missing `status` leaves the icon class as `fa-undefined`. Minor. **(confirmed)**
 
 ### Download button tooltips (`downloadableReactTable`)
 
-All three are fixed by the tooltip change under Tests and modernization.
+Both are fixed by the tooltip change under Tests and modernization.
 
-- Tables added after the page loads (for example through `renderUI`) get no tooltip unless the app calls `initializeReactTableTooltips()` again.
-- Tables with a single download type get no Bootstrap tooltip at all.
-- The first popup shown is unstyled, because the handler that tags it runs on `show.bs.tooltip`, before Bootstrap creates the popup.
+- Tables added after the page loads (for example through `renderUI`) get no tooltip unless the app calls `initializeReactTableTooltips()` again. **(confirmed)** Users see only the browser's plain tooltip. Calling it sets up every table on the page, so in the `react_table_tooltips` app, table C's tooltip starts working once table D is added.
+- Tables with a single download type get no Bootstrap tooltip at all. **(confirmed)**
+
+Not a bug: an earlier note said the first popup is unstyled, because the handler that tags it runs on `show.bs.tooltip`, before Bootstrap creates the popup. That only happens when the tooltip is opened from code (`.tooltip('show')`). A real hover or focus creates the popup before `show.bs.tooltip` fires, so users always see it styled. The `react_table_tooltips` Playwright tests check this. The planned `inserted.bs.tooltip` handler is still the more robust choice.
 
 ## Open questions
 

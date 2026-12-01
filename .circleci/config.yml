@@ -11,6 +11,7 @@ workflows:
     jobs:
       - Build-for-r4_2_0
       - Build-for-rLATEST
+      - Playwright-tests
 
 jobs:
 
@@ -109,3 +110,44 @@ jobs:
             # Perform package check
             R CMD check *tar.gz
 
+
+
+  # Functional tests: runs the Playwright tests against the example apps in tests/example/.
+  # Needs R with the package's dependencies (the apps run from the package source with
+  # pkgload::load_all()) plus Node and Chromium.
+  Playwright-tests:
+    docker:
+      - image: rocker/verse:latest
+
+    steps:
+      - checkout
+
+      - run:
+          name: Install Node
+          command: |
+            curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+            sudo apt-get install -yq nodejs
+            node --version
+            npm --version
+
+      - run:
+          name: Install R dependencies
+          command: |
+            R -e 'install.packages(c("bs4Dash", "shinyWidgets", "yaml", "DT", "writexl", "fresh", "shinyFeedback", "lifecycle", "reactable"))'
+            R -e 'install.packages(c("waiter", "shinyjs", "ggplot2", "pkgload"))'
+
+      - run:
+          name: Install Node dependencies and Chromium
+          command: |
+            npm ci
+            npx playwright install --with-deps chromium
+
+      - run:
+          name: Run Playwright tests
+          command: npm run test:e2e
+
+      - store_test_results:
+          path: test-results
+
+      - store_artifacts:
+          path: test-results

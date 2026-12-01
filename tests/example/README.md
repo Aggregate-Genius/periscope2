@@ -1,0 +1,74 @@
+# Example apps
+
+Small apps that each show one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
+
+Each app folder holds only that app's own files under `program/`. `run_example.R` builds a complete app each time:
+
+1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
+2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the example has `ui_left_sidebar.R` or `ui_right_sidebar.R`
+3. copies the example's `program/` files over the generated ones
+4. runs the app
+
+The package JavaScript and CSS reach the apps exactly as they reach any generated app, so example apps must not include `www/` files.
+
+## Running an app
+
+From the package root:
+
+```bash
+Rscript tests/example/run_example.R alerts 8102
+```
+
+Then open http://127.0.0.1:8102. Or, in an R session started in the package root:
+
+```r
+source("tests/example/run_example.R")
+run_example("alerts")
+```
+
+Each app shows its instructions on the page.
+
+## Apps
+
+| App | Shows |
+|---|---|
+| `busy_indicator` | The header busy indicator: shown for a 2 second task, not shown for a 0.1 second task |
+| `alerts` | `createPSAlert()`: each status, with and without a title, closable and not, `width`, `selector` in place of `id`, a duplicate alert, an unknown status, and the value the server receives when each alert is shown and closed |
+| `react_table_tooltips` | Download button tooltips on `downloadableReactTable`: a table on page load, one with a single download type, one added after page load, and one added after page load where the app calls `initializeReactTableTooltips()` |
+| `layout_css` | The page parts the package CSS styles: header, both sidebars, the app info dialog, download buttons, the table and plot modules, a shiny table and the app reset button. Fixed data and no announcement banner, so it looks the same on every run |
+
+## Functional tests
+
+Each app has Playwright tests in `<app>/<app>.spec.mjs`.
+
+**When to run them:** before and after any change to the package JavaScript or CSS, or to the app templates, and before opening a pull request with such changes. CI also runs them. For R-only changes, the testthat tests are enough.
+
+**How to run them,** from the package root:
+
+```bash
+npm ci                            # once, and after package.json changes
+npx playwright install chromium   # once
+npm run test:e2e                  # about 1.5 minutes
+```
+
+**Reading the results:** the summary line is what counts. "N passed" with no failures means everything is as expected, including the tests for known bugs. Those are expected to fail until the bug is fixed, so they show `✘` but still count as passed. If a test fails, `npx playwright show-report` shows the failed step and a trace of the page.
+
+Run only one Playwright run at a time in a checkout: runs share the app ports and `test-results/`, and break each other.
+
+Playwright starts each app with `run_example.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
+
+Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug. Playwright shows them as `✘` and counts them as passed while the bug is there. When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
+
+## Screenshots
+
+Run after changes to how the page looks, mainly CSS changes:
+
+```bash
+npm run screenshots
+```
+
+saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/current/` (not committed). Compare them with `layout_css/screenshots/reference/` by eye, or ask Claude to compare them. Fonts render differently on each operating system, so this is a review step and not a pass/fail test. When a change to the look is intended, copy the new screenshots into `reference/`.
+
+## Adding an app
+
+Create `tests/example/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
