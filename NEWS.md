@@ -1,3 +1,18 @@
+# periscope2 0.4.1
+
+## New Features
+
+* Made DT an optional dependency.
+* `downloadableReactTable()` has a new `state_names` parameter to choose which `reactable` state values are tracked.
+
+## Bug Fixes
+
+* `downloadableReactTable()`:
+  * Tables whose data has columns but zero rows are now shown, with their column headers and table options, instead of not being shown at all.
+  * The download button is now shown when `download_data_fxns` are supplied, even when the table has zero rows.
+
+-----
+
 # periscope2 0.4.0
 
 ## New Features
