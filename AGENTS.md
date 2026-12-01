@@ -59,7 +59,7 @@ The package's JavaScript and CSS are copied into each generated app's `www/js/cu
 The package JavaScript provides:
 
 - the header busy indicator (`div.periscope-busy-ind`), shown when Shiny has been busy for 250ms
-- `initializeReactTableTooltips()`, the tooltips on `downloadableReactTable` download buttons. It runs once on page load, so tables added later get no tooltips unless the app calls it again
+- `initializeReactTableTooltips()`, the tooltips on `downloadableReactTable` download buttons. It runs once on page load, so tables added later get no Bootstrap tooltips unless the app calls it again
 - the `pcreate-alert` custom message handler used by `createPSAlert()`
 
 ### Target for 0.5.0

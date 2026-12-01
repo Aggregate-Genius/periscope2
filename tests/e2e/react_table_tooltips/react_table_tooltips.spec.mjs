@@ -49,7 +49,7 @@ test.describe('react table download button tooltips', () => {
   });
 
   test('C: table added after page load shows a Bootstrap tooltip', async ({ page }) => {
-    test.fail(true, 'Known bug: tables added after page load get no tooltip');
+    test.fail(true, 'Known bug: tables added after page load get no Bootstrap tooltip');
     await page.click('#add_later');
     const tooltip = await hoverDownloadButton(page, 'table_later');
     await expect(tooltip).toHaveText('Download table C', { timeout: 2000 });

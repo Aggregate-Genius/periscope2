@@ -97,7 +97,7 @@ The first is fixed in the restructure, because strict mode requires it. The othe
 
 Both are fixed by the tooltip change under Tests and modernization.
 
-- Tables added after the page loads (for example through `renderUI`) get no tooltip unless the app calls `initializeReactTableTooltips()` again. **(confirmed)** Users see only the browser's plain tooltip. Calling it sets up every table on the page, so in the `react_table_tooltips` app, table C's tooltip starts working once table D is added.
+- Tables added after the page loads (for example through `renderUI`) get no Bootstrap tooltip unless the app calls `initializeReactTableTooltips()` again. **(confirmed)** Users see only the browser's plain tooltip. Calling it sets up every table on the page, so in the `react_table_tooltips` app, table C's Bootstrap tooltip starts working once table D is added.
 - Tables with a single download type get no Bootstrap tooltip at all. **(confirmed)**
 
 Not a bug: an earlier note said the first popup is unstyled, because the handler that tags it runs on `show.bs.tooltip`, before Bootstrap creates the popup. That only happens when the tooltip is opened from code (`.tooltip('show')`). A real hover or focus creates the popup before `show.bs.tooltip` fires, so users always see it styled. The `react_table_tooltips` Playwright tests check this. The planned `inserted.bs.tooltip` handler is still the more robust choice.
