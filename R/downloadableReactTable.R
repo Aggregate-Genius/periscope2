@@ -258,7 +258,7 @@ downloadableReactTable <- function(id,
                          if (!is.character(state_names) || any(!state_names %in% all_table_events)) {
                              logwarn(paste("`state_names` values must be one of",
                                            paste(sprintf("\"%s\"", all_table_events), collapse = ", "),
-                                           "Reseting to default value: all state names"),
+                                           "Resetting to default value: all state names"),
                                      logger = logger)
                              state_names <- all_table_events
                          }
