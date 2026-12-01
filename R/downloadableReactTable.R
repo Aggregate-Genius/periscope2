@@ -138,8 +138,8 @@ downloadableReactTableUI <- function(id,
 #' @param row_highlight enable highlighting rows upon mouse hover (default = TRUE)
 #' @param row_striping add zebra-striped style to table rows (default = TRUE)
 #' @param state_names Character vector of state value(s) to get. Values must be one of `"page"`, `"pageSize"`, `"pages"`,
-#'                    `"sorted"`, or `"selected"`. If `NULL` is passed, `$table_state` element in the returned list
-#'                     will be `NULL`.
+#'                    `"sorted"`, or `"selected"`. Duplicated values are ignored. If `NULL` is passed, `$table_state`
+#'                    element in the returned list will be `NULL`.
 #' @param table_options optional table formatting parameters check \code{?reactable::reactable} for options full list.
 #'                      Also see example below to see how to pass options (default = list())
 #' @param logger logger to use (default = NULL)
@@ -258,10 +258,12 @@ downloadableReactTable <- function(id,
                          if (!is.character(state_names) || any(!state_names %in% all_table_events)) {
                              logwarn(paste("`state_names` values must be one of",
                                            paste(sprintf("\"%s\"", all_table_events), collapse = ", "),
-                                           "Reseting to default value: all state names"),
+                                           "Resetting to default value: all state names"),
                                      logger = logger)
                              state_names <- all_table_events
                          }
+                         # a duplicated name would give a duplicated entry in table_state
+                         state_names <- unique(state_names)
                      }
 
                      shiny::observeEvent(table_data(), {

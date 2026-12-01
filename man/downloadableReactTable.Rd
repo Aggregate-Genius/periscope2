@@ -60,8 +60,8 @@ downloadableReactTableUI (default = NULL)}
 \item{row_striping}{add zebra-striped style to table rows (default = TRUE)}
 
 \item{state_names}{Character vector of state value(s) to get. Values must be one of \code{"page"}, \code{"pageSize"}, \code{"pages"},
-\code{"sorted"}, or \code{"selected"}. If \code{NULL} is passed, \verb{$table_state} element in the returned list
-will be \code{NULL}.}
+\code{"sorted"}, or \code{"selected"}. Duplicated values are ignored. If \code{NULL} is passed, \verb{$table_state}
+element in the returned list will be \code{NULL}.}
 
 \item{table_options}{optional table formatting parameters check \code{?reactable::reactable} for options full list.
 Also see example below to see how to pass options (default = list())}
