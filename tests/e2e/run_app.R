@@ -95,7 +95,7 @@ run_app <- function(app            = NULL,
                   launch.browser = launch_browser)
 }
 
-if (!interactive() && sys.nframe() == 0L) {
+if (!interactive() && (sys.nframe() == 0)) {
     args <- commandArgs(trailingOnly = TRUE)
     if (length(args) < 1) {
         stop("Usage: Rscript tests/e2e/run_app.R <app> [port]\n",
