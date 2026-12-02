@@ -136,11 +136,13 @@ jobs:
             R -e 'install.packages(c("bs4Dash", "shinyWidgets", "yaml", "DT", "writexl", "fresh", "shinyFeedback", "lifecycle", "reactable"))'
             R -e 'install.packages(c("waiter", "shinyjs", "ggplot2", "pkgload"))'
 
+      # --only-shell installs only Chromium's headless shell, which is all headless tests use.
+      # --with-deps installs the system libraries Chromium needs.
       - run:
           name: Install Node dependencies and Chromium
           command: |
             npm ci
-            npx playwright install --with-deps chromium
+            npx playwright install --with-deps --only-shell chromium
 
       - run:
           name: Run Playwright tests
