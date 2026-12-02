@@ -98,7 +98,11 @@ output$alert_values <- shiny::renderTable({
                value = vapply(alert_ids,
                               function(id) {
                                   value <- input[[id]]
-                                  if (is.null(value)) "not set" else as.character(value)
+                                  if (is.null(value)) {
+                                      "not set"
+                                  } else {
+                                      as.character(value)
+                                  }
                               },
                               character(1)))
 })

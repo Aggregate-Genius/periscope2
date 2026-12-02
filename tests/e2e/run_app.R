@@ -66,9 +66,15 @@ run_app <- function(app            = NULL,
         file.copy(file.path(program_dir, file), target, overwrite = TRUE)
     }
 
+    if (is.null(port)) {
+        port <- getOption("shiny.port")
+    } else {
+        port <- as.integer(port)
+    }
+
     message("Running test app '", app, "' from ", app_dir)
     shiny::runApp(app_dir,
-                  port           = if (is.null(port)) getOption("shiny.port") else as.integer(port),
+                  port           = port,
                   host           = "127.0.0.1",
                   launch.browser = launch_browser)
 }
@@ -79,5 +85,9 @@ if (!interactive() && sys.nframe() == 0L) {
         stop("Usage: Rscript tests/e2e/run_app.R <app> [port]\n",
              "Test apps: ", paste(test_apps(), collapse = ", "), call. = FALSE)
     }
-    run_app(app = args[1], port = if (length(args) > 1) args[2] else NULL)
+    port <- NULL
+    if (length(args) > 1) {
+        port <- args[2]
+    }
+    run_app(app = args[1], port = port)
 }

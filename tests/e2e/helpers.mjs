@@ -16,8 +16,12 @@ export async function openApp(page, app) {
 export function collectConsole(page) {
   const messages = { errors: [], warnings: [], pageErrors: [] };
   page.on('console', (msg) => {
-    if (msg.type() === 'error') messages.errors.push(msg.text());
-    if (msg.type() === 'warning') messages.warnings.push(msg.text());
+    if (msg.type() === 'error') {
+      messages.errors.push(msg.text());
+    }
+    if (msg.type() === 'warning') {
+      messages.warnings.push(msg.text());
+    }
   });
   page.on('pageerror', (error) => messages.pageErrors.push(error.message));
   return messages;

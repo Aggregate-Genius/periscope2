@@ -31,7 +31,9 @@ test.describe('busy indicator', () => {
       window.busyIndicatorShown = false;
       const element = document.querySelector('div.periscope-busy-ind');
       new MutationObserver(() => {
-        if (getComputedStyle(element).display !== 'none') window.busyIndicatorShown = true;
+        if (getComputedStyle(element).display !== 'none') {
+          window.busyIndicatorShown = true;
+        }
       }).observe(element, { attributes: true, attributeFilter: ['style'] });
     });
 
