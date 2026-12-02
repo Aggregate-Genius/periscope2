@@ -17,8 +17,11 @@ alert_cases_box <- bs4Dash::box(
     title       = "Alert cases",
     width       = 8,
     collapsible = FALSE,
-    shiny::tags$p("Click each button. Its alert appears to the right of it.",
-                  "Close each closable alert with its x button, and check the server values table."),
+    shiny::tags$p("The server values table shows 'not set' for each alert until its button is clicked."),
+    shiny::tags$ol(
+        shiny::tags$li("Click each button. Its alert appears to the right of it, and its value",
+                       "in the server values table changes to TRUE."),
+        shiny::tags$li("Close each closable alert with its x button. Its value changes to FALSE.")),
     alert_case("btn_primary", "Primary", "alert_primary",
                "Title, status 'primary', closable. Info icon."),
     alert_case("btn_success", "Success", "alert_success",
