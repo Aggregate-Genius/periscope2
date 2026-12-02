@@ -95,8 +95,8 @@ shiny::observeEvent(input$btn_unknown_status, {
 
 output$alert_values <- shiny::renderTable({
     data.frame(alert = alert_ids,
-               value = vapply(alert_ids,
-                              function(id) {
+               value = vapply(X         = alert_ids,
+                              FUN       = function(id) {
                                   value <- input[[id]]
                                   if (is.null(value)) {
                                       "not set"
@@ -104,5 +104,5 @@ output$alert_values <- shiny::renderTable({
                                       as.character(value)
                                   }
                               },
-                              character(1)))
+                              FUN.VALUE = character(1)))
 })

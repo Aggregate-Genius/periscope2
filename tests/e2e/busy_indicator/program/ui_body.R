@@ -13,8 +13,8 @@ add_ui_body(list(
             shiny::tags$li("Click 'Long task (2 seconds)'. The indicator appears shortly after the click",
                            "and disappears when the task finishes."),
             shiny::tags$li("Click 'Short task (0.1 seconds)'. The indicator does not appear.")),
-        shiny::actionButton("long_task", "Long task (2 seconds)"),
-        shiny::actionButton("short_task", "Short task (0.1 seconds)"),
+        shiny::actionButton(inputId = "long_task", label = "Long task (2 seconds)"),
+        shiny::actionButton(inputId = "short_task", label = "Short task (0.1 seconds)"),
         shiny::tags$p(shiny::tags$br(),
                       "Tasks finished: ",
                       shiny::textOutput("tasks_done", inline = TRUE)))

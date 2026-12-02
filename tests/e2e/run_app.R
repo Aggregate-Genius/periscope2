@@ -63,7 +63,7 @@ run_app <- function(app            = NULL,
     for (file in app_files) {
         target <- file.path(app_dir, "program", file)
         dir.create(dirname(target), recursive = TRUE, showWarnings = FALSE)
-        file.copy(file.path(program_dir, file), target, overwrite = TRUE)
+        file.copy(from = file.path(program_dir, file), to = target, overwrite = TRUE)
     }
 
     if (is.null(port)) {

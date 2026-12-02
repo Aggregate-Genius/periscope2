@@ -26,15 +26,15 @@ downloadablePlot(id           = "layout_plot",
                  downloadfxns = list(png = layout_plot, csv = layout_table_data),
                  visibleplot  = layout_plot)
 
-downloadFile("layout_download_single",
-             ss_userAction.Log,
-             "layout_single",
-             list(csv = layout_table_data))
+downloadFile(id           = "layout_download_single",
+             logger       = ss_userAction.Log,
+             filenameroot = "layout_single",
+             datafxns     = list(csv = layout_table_data))
 
-downloadFile("layout_download_multi",
-             ss_userAction.Log,
-             "layout_multi",
-             list(csv = layout_table_data, tsv = layout_table_data))
+downloadFile(id           = "layout_download_multi",
+             logger       = ss_userAction.Log,
+             filenameroot = "layout_multi",
+             datafxns     = list(csv = layout_table_data, tsv = layout_table_data))
 
 output$layout_shiny_table <- shiny::renderTable(layout_table_data())
 

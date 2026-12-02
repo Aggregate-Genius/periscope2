@@ -53,9 +53,13 @@ add_ui_body(list(
             collapsible = FALSE,
             # div, not p: the multi-type button holds a <ul>, which the browser moves out of a <p>
             shiny::div("Single download type: ",
-                       downloadFileButton("layout_download_single", c("csv"), "Download CSV")),
+                       downloadFileButton(id            = "layout_download_single",
+                                          downloadtypes = c("csv"),
+                                          hovertext     = "Download CSV")),
             shiny::div("Multiple download types: ",
-                       downloadFileButton("layout_download_multi", c("csv", "tsv"), "Download data")),
+                       downloadFileButton(id            = "layout_download_multi",
+                                          downloadtypes = c("csv", "tsv"),
+                                          hovertext     = "Download data")),
             shiny::tableOutput("layout_shiny_table"),
             appResetButton("layout_reset")))
 ))
