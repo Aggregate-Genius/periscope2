@@ -31,8 +31,6 @@ Functional tests (Playwright), from the package root in a shell. They need R wit
 - `npm run test:e2e`: run the Playwright tests. Playwright starts each test app itself.
 - `npm run screenshots`: save screenshots of the `layout_css` app to `tests/e2e/layout_css/screenshots/current/`, for comparison with the reference images in `screenshots/reference/`.
 
-Chromium cannot start inside Claude Code's sandbox on macOS (it fails with "bootstrap_check_in ... Permission denied"). Run Playwright outside the sandbox.
-
 CI is CircleCI (`.circleci/config.yml`). It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R. The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and Chromium.
 
 ## R code standards
