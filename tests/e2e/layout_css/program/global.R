@@ -13,6 +13,7 @@ set_app_parameters(app_info          = HTML("Application info dialog for the lay
                    app_version       = "1.0.0",
                    loading_indicator = list(html = tagList(spin_1(), "Loading ..."), color = "rgba(22, 65, 124, 0.3)"))
 
+# Fixed data for the tables, the plot and the downloads, so screenshots are the same on every run
 layout_table_data <- function() {
     data.frame(area   = c("North", "South", "East", "West"),
                change = c(12, -4, 7, 0),

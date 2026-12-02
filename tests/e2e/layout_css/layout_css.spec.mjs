@@ -11,6 +11,7 @@ import { openApp } from '../helpers.mjs';
 
 const screenshotDir = path.join(import.meta.dirname, 'screenshots', 'current');
 
+// Opens the layout_css app and waits until the plot and both tables have rendered.
 async function openLayoutApp(page) {
     await openApp(page, 'layout_css');
     await expect(page.locator('#box_plot img')).toBeVisible();

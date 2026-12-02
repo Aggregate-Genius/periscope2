@@ -17,6 +17,7 @@ async function hoverDownloadButton(page, tableId) {
     return bootstrapTooltip(page);
 }
 
+// Moves the mouse off the download buttons and waits until the Bootstrap tooltip is gone.
 async function moveAway(page) {
     await page.mouse.move(0, 0);
     await expect(bootstrapTooltip(page)).toHaveCount(0);

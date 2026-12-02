@@ -1,5 +1,6 @@
 # Test app: page layout and package CSS
 
+# Bar chart of the layout table data, shown in the downloadablePlot and downloaded as png
 layout_plot <- function() {
     ggplot2::ggplot(layout_table_data(), ggplot2::aes(x = area, y = total)) +
         ggplot2::geom_col(fill = "steelblue") +

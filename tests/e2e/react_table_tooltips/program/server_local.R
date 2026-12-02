@@ -1,5 +1,6 @@
 # Test app: download button tooltips on downloadableReactTable
 
+# Data shown in every table, and downloaded from each one
 table_data <- function() {
     data.frame(name  = c("alpha", "beta", "gamma"),
                value = c(1, 2, 3))

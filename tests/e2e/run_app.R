@@ -22,10 +22,26 @@
 #   run_app()           # lists the test apps
 #   run_app("alerts")
 
+#' test_apps
+#'   Lists the test apps: the folders in tests/e2e/ that hold a program/ folder
+#'
+#' @param pkg_root path to the package root
+#'
+#' @return character vector of test app names
 test_apps <- function(pkg_root = ".") {
     basename(dirname(Sys.glob(file.path(pkg_root, "tests", "e2e", "*", "program"))))
 }
 
+#' run_app
+#'   Builds a test app from the current package source and templates, and runs it
+#'
+#' @param app            name of the test app to run. When NULL, lists the test apps
+#' @param port           port to run the app on. When NULL, uses the shiny.port option
+#' @param pkg_root       path to the package root
+#' @param launch_browser whether to open the app in a browser
+#'
+#' @return the test app names, invisibly, when app is NULL. Otherwise it does not
+#'         return until the app stops
 run_app <- function(app            = NULL,
                     port           = NULL,
                     pkg_root       = ".",

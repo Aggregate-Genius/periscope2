@@ -8,6 +8,7 @@
 # Check the tables in order A, B, C, D: adding table D calls
 # initializeReactTableTooltips(), which also sets up table C's tooltip.
 
+# A box for one table case, with its instructions above the table UI passed in ...
 table_box <- function(box_id, title, instructions, ...) {
     bs4Dash::box(id          = box_id,
                  title       = title,

@@ -5,6 +5,7 @@
 # right shows the value the server receives for each alert: TRUE once it is
 # shown, FALSE once it is closed.
 
+# One row of the alert cases box: the button, its description, and the area its alert appears in
 alert_case <- function(button_id, label, target_id, description) {
     shiny::fluidRow(
         shiny::column(width = 3, shiny::actionButton(inputId = button_id, label = label, width = "100%")),
