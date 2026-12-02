@@ -58,7 +58,7 @@ run_app <- function(app            = NULL,
             left_sidebar  = file.exists(file.path(program_dir, "ui_left_sidebar.R")),
             right_sidebar = file.exists(file.path(program_dir, "ui_right_sidebar.R"))))
 
-    app_dir <- file.path(app_parent, app)
+    app_dir   <- file.path(app_parent, app)
     app_files <- list.files(program_dir, recursive = TRUE)
     for (file in app_files) {
         target <- file.path(app_dir, "program", file)
