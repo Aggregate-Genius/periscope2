@@ -2,15 +2,16 @@
 
 Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
 
-Each app folder holds only that app's own files under `program/`. `launcher.R` builds a complete app each time:
+Each app folder holds only that app's own files: its `program/` files and, when it needs them, its own `www/css/custom.css` and `www/js/custom.js`. `launcher.R` builds a complete app each time:
 
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
 2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
 3. copies the test app's `program/` files over the generated ones
-4. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`. An app that has its own `program/ui_header.R` keeps the title set there
-5. runs the app
+4. copies the test app's `www/css/custom.css` and `www/js/custom.js`, when it has them, over the generated stubs
+5. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`. An app that has its own `program/ui_header.R` keeps the title set there
+6. runs the app
 
-The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps must not include `www/` files.
+The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps' `www/` files hold only app code. `www/css/custom.css` and `www/js/custom.js` are the only `www/` files a test app can have: the launcher stops with an error on any other.
 
 ## Running an app
 
@@ -73,4 +74,4 @@ saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/curre
 
 ## Adding an app
 
-Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`, and a one-line `tests/e2e/<name>/title.txt` with the app's header title. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
+Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`, and a one-line `tests/e2e/<name>/title.txt` with the app's header title. An app that needs its own JavaScript or CSS puts it in `tests/e2e/<name>/www/js/custom.js` or `tests/e2e/<name>/www/css/custom.css`, which replace the generated stubs. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
