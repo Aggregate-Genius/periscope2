@@ -1,0 +1,115 @@
+# JavaScript/CSS migration: working notes
+
+Temporary working notes for the periscope2 0.5.0 JavaScript and CSS work. Records decisions as they are made and the questions still open. Remove this file when the work is finished.
+
+## Goals
+
+1. **Restructure:** move the package JavaScript and CSS out of generated apps' `custom.js` and `custom.css` into package files loaded automatically.
+2. **Migration support:** a startup check and an upgrade guide for existing apps.
+3. **Tests and modernization:** add JavaScript tests, then modernize the JavaScript to ES2022.
+
+All three are released together in 0.5.0.
+
+## Decided
+
+### Process
+
+- The team works with Claude Code and opencode. Both read AGENTS.md (Claude Code through CLAUDE.md), so no other tool-specific setup goes in the repo.
+- This file is committed on the work branches so the team and their agents share it. It is excluded from the R package build and deleted before 0.5.0 is released.
+- Each step is its own pull request into `can-dev`.
+- The `tests/e2e/` test apps and a Playwright baseline on the current JavaScript come first, before the restructure, so they can show the restructure did not change behavior.
+
+### Restructure
+
+- Package code moves to `inst/www/periscope2.js` and `inst/www/periscope2.css`.
+- They are loaded as one `htmltools::htmlDependency`, attached in `create_application_dashboard()`, so existing apps need no `ui.R` change.
+- `periscope2.js` is an ES module, so it runs after the app's `custom.js`. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
+- Package CSS loads before the app's CSS, so apps can override it.
+- Extension packages register their own JavaScript and CSS with `register_extension()`. These load after periscope2's files and before the app's. Nothing in periscope2 names a particular extension.
+- `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 and is removed in 0.6.0. Until the tooltip fix lands (see Tests and modernization), it keeps running the current setup.
+- The template `custom.js` and `custom.css` for generated apps become short stubs for the app's own code. Each stub is a comment only, saying the file is for the app's own code. The sample app keeps its own code in its files.
+
+### Migration support
+
+- A startup check detects the old package section in `custom.js`/`custom.css`, and uses of the global `initializeReactTableTooltips()`, and shows a one-time R console warning pointing to the upgrade guide.
+- The upgrade guide tells users to delete their calls to `initializeReactTableTooltips()`, since the function is no longer needed: periscope2 now sets up download button tooltips automatically, including on tables added after the page loads, which is the case apps called it for. Calls left in place fail once it is removed in 0.6.0.
+- An upgrade guide, with instructions an AI agent can follow, replaces the planned `upgrade_application()` function. It is a new vignette, `migrate_to_v0_5_0`, like the existing `migrate_to_v0_2_0`.
+- The startup check finds old code by its start and end markers only. There is no table of known versions, because nothing deletes sections automatically.
+- Extension packages register the start and end markers of the blocks their earlier versions put in apps' files through `register_extension()`, inside or outside the periscope2 section, so the check covers their apps too.
+
+### Tests and modernization
+
+- Tooling: ESLint pinned to ES2022 with `eslint-plugin-es-x`, and Prettier.
+- CSS is formatted with Prettier only. No CSS linter, and no CSS rule changes.
+- Unit tests: Vitest. Functional tests: Playwright against running Shiny apps.
+- Tests lock in only behavior that will stay the same. Behavior being changed or fixed is tested against the new behavior.
+- Tests replace only the surroundings (the Shiny object, timers) and run the package code with real jQuery and Bootstrap.
+- Bugs found while writing tests are fixed separately (see Bugs to fix).
+- Modernize in small steps, re-running the tests after each. jQuery stays.
+- The busy indicator's polling is replaced with Shiny's busy and idle events.
+- Download button tooltips are set up once on the page body with Bootstrap's `selector` option, so tables added after the page loads (for example through `renderUI`) get tooltips without any app code. This also fixes react tables with a single download type getting no tooltip. The popup is tagged with `data-tooltip-for` on `inserted.bs.tooltip`, not `show.bs.tooltip`, so it is styled however the tooltip is opened.
+- With that fix, `initializeReactTableTooltips()` does nothing except log, once per page, a console warning: "periscope2: initializeReactTableTooltips() is deprecated and no longer needed. Download button tooltips are now set up automatically, including for tables added after the page loads. Remove this call. The function will be removed in periscope2 0.6.0."
+- The tooltip fix is a behavior change, so it lands in Task 3 with its tests, not in the restructure.
+- The tooltip fix covers only `downloadableReactTable` download buttons. `downloadableTable` and `downloadablePlot` download buttons keep the browser's plain tooltip, as today.
+- The README states the minimum browsers: Chrome/Edge 94, Firefox 93 and Safari 16.4, the first versions that support all of ES2022 (from MDN's compatibility data).
+- Node tooling (`package.json`, ESLint, Prettier, Vitest and Playwright configs) lives at the repo root. Each file is excluded from the R package build, and `node_modules/` is git-ignored.
+- Vitest loads the jQuery and Bootstrap files that bs4Dash ships, so tests use the versions apps load.
+- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs. The `Playwright-tests` job is added with the test apps: it runs on `rocker/verse:latest`, installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`. The linter and Vitest jobs come with Task 3.
+- Playwright in CI checks page content and behavior only. Screenshot comparison against reference images is a local, Claude-assisted review step, because fonts render differently on Mac and Linux.
+- Small test apps for end-to-end tests and manual checks live in `tests/e2e/`, and AGENTS.md points to them as the reference for each feature.
+- The test apps run against the package source (`pkgload::load_all()`), not the installed periscope2, so there is no reinstall before a run.
+- Playwright (`@playwright/test` 1.65.1, pinned) runs the test app tests with Chromium at 1920×1080, one test at a time. `npm run test:e2e` runs the tests, `npm run screenshots` saves the `layout_css` screenshots. Reference screenshots are committed in `tests/e2e/layout_css/screenshots/reference/`.
+
+## Bugs to fix
+
+Found by reading the current package JavaScript. Bugs marked **(confirmed)** were seen in a browser with the `tests/e2e/` apps. Writing the tests should confirm the rest. Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
+
+### When each bug is fixed
+
+- **Test apps and Playwright baseline:** no fixes. Tests of known-broken behavior are written for the correct behavior and marked as expected failures (`test.fail()`), or left out, so a later fix doesn't show up as a test failure.
+- **Restructure (Task 1):** only the undeclared `busyTimeout` and `title`, because strict mode turns them into errors.
+- **Unit tests (Task 3):** no fixes, but writing the tests confirms each bug. Tests of buggy behavior are written for the correct behavior and marked as expected failures (`it.fails`). Remove a marker when its fix lands.
+- **Bug fixes (Task 3), after the unit tests and before modernization:** one pull request per area, alerts then download button tooltips (the tooltip change). Fixing an area before its syntax is modernized means its tests pass before the syntax changes, and keeps bug-fix diffs separate from syntax diffs.
+- **Modernization (Task 3):** the remaining busy indicator bugs, fixed by replacing the polling with Shiny's busy and idle events. They are not fixed separately beforehand.
+
+### Busy indicator
+
+The first is fixed in the restructure, because strict mode requires it. The other three go away when the polling is replaced with Shiny's busy and idle events.
+
+- `busyTimeout` is never declared, so it becomes a global. This is an error in strict mode, which applies once the file is a module.
+- While Shiny is busy, every 100ms poll starts a new 250ms timer and overwrites `busyTimeout`, so only the last timer is ever cleared.
+- The busy check compares the whole `class` attribute of `<html>` to `'shiny-busy'`, so it fails if any other class is on `<html>`. **(confirmed)** In the `busy_indicator` test app, adding a class to `<html>` stops the indicator from showing.
+- The indicator is set to `display: inline-flex` before `fadeIn(500)`, so the fade never shows. **(confirmed)** We don't need the fade: remove the `fadeIn(500)` call and show the indicator straight away.
+
+### Alerts (`pcreate-alert` handler)
+
+- `title` is never declared, so it becomes a global. Same strict-mode error as `busyTimeout`.
+- The close-button click handler calls `$(this).parent.attr('id')` (missing `()`), which throws a `TypeError` on every click. **(confirmed)**
+- The same handler uses the selector `` `#${alertId}.` ``, which has a stray trailing `.` and is invalid.
+- Each new alert binds another click handler to every close button on the page, so older alerts collect duplicate handlers.
+- That click handler may be unneeded: Bootstrap 4 fires `closed.bs.alert` itself when an alert is dismissed. **(confirmed)** In the `alerts` test app, closing an alert still sends `FALSE` to the server even though the handler throws, so Bootstrap's own event is enough. Remove the handler, and the three bugs above with it.
+- Alerts created with `selector` in place of `id` don't work properly, because three steps still use `message.id`, which is undefined then:
+  - the duplicate check never finds an existing alert, so duplicates are allowed
+  - `Shiny.setInputValue()` gets an undefined input name, so Shiny logs "Can't set input with empty name" and the server never gets a value **(confirmed)**
+  - closing the alert never reaches the server
+- An unknown or missing `status` leaves the icon class as `fa-undefined`. Minor. **(confirmed)**
+
+### Download button tooltips (`downloadableReactTable`)
+
+Both are fixed by the tooltip change under Tests and modernization.
+
+- Tables added after the page loads (for example through `renderUI`) get no Bootstrap tooltip unless the app calls `initializeReactTableTooltips()` again. **(confirmed)** Users see only the browser's plain tooltip. Calling it sets up every table on the page, so in the `react_table_tooltips` app, table C's Bootstrap tooltip starts working once table D is added.
+- Tables with a single download type get no Bootstrap tooltip at all. **(confirmed)**
+
+Not a bug: an earlier note said the first popup is unstyled, because the handler that tags it runs on `show.bs.tooltip`, before Bootstrap creates the popup. That only happens when the tooltip is opened from code (`.tooltip('show')`). A real hover or focus creates the popup before `show.bs.tooltip` fires, so users always see it styled. The `react_table_tooltips` Playwright tests check this. The planned `inserted.bs.tooltip` handler is still the more robust choice.
+
+## Open questions
+
+None.
+
+## Decision log
+
+Decisions made during the work, newest last.
+
+- Load order confirmed: `periscope2.js` loads as an ES module, after the app's `custom.js`, as proposed.
+- The startup check uses markers only, with no known-versions table. Extensions register markers, not the texts of their old sections.

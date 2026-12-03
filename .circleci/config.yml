@@ -11,6 +11,7 @@ workflows:
     jobs:
       - Build-for-r4_2_0
       - Build-for-rLATEST
+      - Playwright-tests
 
 jobs:
 
@@ -109,3 +110,60 @@ jobs:
             # Perform package check
             R CMD check *tar.gz
 
+
+
+  # Functional tests: runs the Playwright tests against the test apps in tests/e2e/.
+  # Needs R with the package's dependencies (the apps run from the package source with
+  # pkgload::load_all()) plus Node and Chromium.
+  Playwright-tests:
+    docker:
+      - image: rocker/verse:latest
+
+    steps:
+      - checkout
+
+      # Node is installed with nvm (Node Version Manager).
+      # Each run step starts a new shell, so the nvm loader is added to $BASH_ENV,
+      # which CircleCI sources at the start of every later step.
+      - run:
+          name: Install Node and NPM
+          command: |
+            export NVM_DIR="$HOME/.nvm"
+            mkdir -p "$NVM_DIR"
+            curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+
+            echo 'export NVM_DIR="$HOME/.nvm"' >> "$BASH_ENV"
+            echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> "$BASH_ENV"
+
+            # No existence check: if the nvm install failed, stop here with a clear error.
+            . "$NVM_DIR/nvm.sh"
+
+            nvm install 24
+            nvm alias default 24
+
+            node --version
+            npm --version
+
+      - run:
+          name: Install R dependencies
+          command: |
+            R -e 'install.packages(c("bs4Dash", "shinyWidgets", "yaml", "DT", "writexl", "fresh", "shinyFeedback", "lifecycle", "reactable"))'
+            R -e 'install.packages(c("waiter", "shinyjs", "ggplot2", "pkgload"))'
+
+      # --only-shell installs only Chromium's headless shell, which is all headless tests use.
+      # --with-deps installs the system libraries Chromium needs.
+      - run:
+          name: Install Node dependencies and Chromium
+          command: |
+            npm ci
+            npx playwright install --with-deps --only-shell chromium
+
+      - run:
+          name: Run Playwright tests
+          command: npm run test:e2e
+
+      - store_test_results:
+          path: test-results
+
+      - store_artifacts:
+          path: test-results

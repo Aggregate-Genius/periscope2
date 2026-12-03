@@ -1,0 +1,13 @@
+{
+  "name": "periscope2-js-tests",
+  "private": true,
+  "description": "JavaScript tooling for periscope2. Not part of the R package.",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test --grep-invert @screenshot",
+    "screenshots": "playwright test --grep @screenshot"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
