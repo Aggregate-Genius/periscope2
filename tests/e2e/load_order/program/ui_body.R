@@ -43,14 +43,13 @@ add_ui_body(list(
         shiny::HTML(paste(
             "<h5><br>3. Order the scripts run in</h5>",
             "<p>custom.js is a classic script, so it runs as soon as the browser reads it. periscope2.js and ext.js",
-            "are modules, so they run after the whole page has been read, in the order they appear in the head.",
-            "Expected: custom.js runs before periscope2.js, and ext.js after it.</p>",
+            "are modules, so they run after the whole page has been read, in the order they appear in the head.</p>",
             "<p>custom.js and ext.js each record when they run, and whether periscope2.js had run by then (it",
-            "defines <code>window.initializeReactTableTooltips</code>). ext.js writes the record into the line",
-            "below when it runs, so the line shows what happened as this page loaded. It is not fixed text.</p>",
-            "<p><strong>Observed:</strong> <span id=\"js_order\">nothing recorded: ext.js has not run.</span></p>",
-            "<p><strong>Expected:</strong> custom.js (before periscope2.js), then extension (after",
-            "periscope2.js). The same record is in <code>window.loadOrderLog</code> in the Console.</p>",
+            "defines <code>window.initializeReactTableTooltips</code>), which places periscope2.js between them.",
+            "When ext.js runs, it writes the order into the line below, so the line shows what happened as this",
+            "page loaded.</p>",
+            "<p><strong>Observed order:</strong> <span id=\"js_order\">nothing recorded: ext.js has not run.</span></p>",
+            "<p><strong>Expected order:</strong> custom.js, then periscope2.js, then ext.js.</p>",
 
             "<h5>4. Console</h5>",
             "<p>The Console tab shows no errors.</p>")))

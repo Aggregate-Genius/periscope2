@@ -58,11 +58,9 @@ test.describe('load order', () => {
 
         expect(await page.evaluate(() => window.loadOrderLog)).toEqual([
             { name: 'custom.js', periscope2Ran: false },
-            { name: 'extension', periscope2Ran: true },
+            { name: 'ext.js', periscope2Ran: true },
         ]);
-        await expect(page.locator('#js_order')).toHaveText(
-            'custom.js (before periscope2.js), then extension (after periscope2.js)',
-        );
+        await expect(page.locator('#js_order')).toHaveText('custom.js, then periscope2.js, then ext.js');
     });
 
     test('logs no console errors', async ({ page }) => {

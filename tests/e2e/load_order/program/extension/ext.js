@@ -5,14 +5,24 @@
 
 window.loadOrderLog = window.loadOrderLog ?? [];
 window.loadOrderLog.push({
-    name: 'extension',
+    name: 'ext.js',
     periscope2Ran: typeof window.initializeReactTableTooltips === 'function',
 });
 
-// Show the order on the page, for checking by hand
+// Show the order the scripts ran in on the page, for checking by hand. periscope2.js
+// records nothing itself, so it goes in the list before the first script that saw
+// that it had run.
 const jsOrder = document.getElementById('js_order');
 if (jsOrder) {
-    jsOrder.textContent = window.loadOrderLog
-        .map((entry) => `${entry.name} (${entry.periscope2Ran ? 'after' : 'before'} periscope2.js)`)
-        .join(', then ');
+    const order = [];
+    for (const entry of window.loadOrderLog) {
+        if (entry.periscope2Ran && !order.includes('periscope2.js')) {
+            order.push('periscope2.js');
+        }
+        order.push(entry.name);
+    }
+    if (!order.includes('periscope2.js')) {
+        order.push('periscope2.js had not run');
+    }
+    jsOrder.textContent = order.join(', then ');
 }
