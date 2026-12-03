@@ -63,7 +63,7 @@ Tests for known bugs check the correct behavior and are marked `test.fail()`, wi
 
 ## Screenshots
 
-Run after changes to how the page looks, mainly CSS changes:
+Run after changes to how generated apps look, mainly CSS changes:
 
 ```bash
 npm run screenshots
