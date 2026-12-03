@@ -7,7 +7,8 @@ Each app folder holds only that app's own files under `program/`. `launcher.R` b
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
 2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
 3. copies the test app's `program/` files over the generated ones
-4. runs the app
+4. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`. An app that has its own `program/ui_header.R` keeps the title set there
+5. runs the app
 
 The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps must not include `www/` files.
 
@@ -72,4 +73,4 @@ saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/curre
 
 ## Adding an app
 
-Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
+Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`, and a one-line `tests/e2e/<name>/title.txt` with the app's header title. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.

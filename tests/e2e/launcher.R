@@ -9,7 +9,9 @@
 #      (with a left or right sidebar when the test app has ui_left_sidebar.R
 #      or ui_right_sidebar.R)
 #   3. copies the test app's program/ files over the generated ones
-#   4. runs the app
+#   4. sets the header title in program/ui_header.R to the first line of the
+#      test app's title.txt, or to the app name when there is no title.txt
+#   5. runs the app
 #
 # Test apps must not include www/ files: the package JavaScript and CSS
 # reach the app the same way they reach any generated app.
@@ -30,6 +32,45 @@
 #' @return character vector of test app names
 test_apps <- function(pkg_root = ".") {
     basename(dirname(Sys.glob(file.path(pkg_root, "tests", "e2e", "*", "program"))))
+}
+
+#' test_app_title
+#'   Gets a test app's header title: the first line of its title.txt, or the
+#'   app name when it has no title.txt
+#'
+#' @param app_dir path to the test app folder, the one that holds program/
+#'
+#' @return the title, a single string
+test_app_title <- function(app_dir) {
+    title_file <- file.path(app_dir, "title.txt")
+    if (!file.exists(title_file)) {
+        return(basename(app_dir))
+    }
+    trimws(readLines(title_file, n = 1, warn = FALSE))
+}
+
+#' set_test_app_title
+#'   Replaces the blank template's placeholder header title in a generated app's
+#'   ui_header.R. Stops when the placeholder is not there, so a change to the
+#'   template text shows up as an error and not as the old title
+#'
+#' @param header_file path to the generated app's program/ui_header.R
+#' @param title       header title to set
+#'
+#' @return nothing useful. Called for its effect on header_file
+set_test_app_title <- function(header_file, title) {
+    placeholder <- "\"Set using add_ui_header() in program/ui_header.R\""
+    lines       <- readLines(header_file, warn = FALSE)
+    found       <- grepl(placeholder, lines, fixed = TRUE)
+
+    if (sum(found) != 1) {
+        stop("Expected the placeholder title ", placeholder, " once in ", header_file,
+             ", found it ", sum(found), " times. Update set_test_app_title() in ",
+             "tests/e2e/launcher.R to match the template.", call. = FALSE)
+    }
+
+    lines[found] <- sub(placeholder, deparse(title), lines[found], fixed = TRUE)
+    writeLines(lines, header_file)
 }
 
 #' run_test_app
@@ -80,6 +121,11 @@ run_test_app <- function(app            = NULL,
         target <- file.path(app_dir, "program", file)
         dir.create(dirname(target), recursive = TRUE, showWarnings = FALSE)
         file.copy(from = file.path(program_dir, file), to = target, overwrite = TRUE)
+    }
+
+    if (!("ui_header.R" %in% app_files)) {
+        set_test_app_title(file.path(app_dir, "program", "ui_header.R"),
+                           test_app_title(file.path(apps_dir, app)))
     }
 
     if (is.null(port)) {
