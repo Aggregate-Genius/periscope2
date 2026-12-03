@@ -113,3 +113,5 @@ Decisions made during the work, newest last.
 
 - Load order confirmed: `periscope2.js` loads as an ES module, after the app's `custom.js`, as proposed.
 - The startup check uses markers only, with no known-versions table. Extensions register markers, not the texts of their old sections.
+- The inline `<style>` tag that now loads between `periscope2.css` and the app's `custom.css` is `.shinyjs-hide { display: none !important; }`, added by `shinyjs::useShinyjs()`, which `add_ui_body()` calls. `periscope2.css` has no rule for `.shinyjs-hide`, and the rule's `!important` wins whatever the order, so loading the package CSS before it changes nothing.
+- Apps created before 0.5.0 work unchanged until they are upgraded, with both copies of the package code running. Checked by running the `tests/e2e/` apps and the sample app with the pre-0.5.0 `custom.js` and `custom.css`: the Playwright tests give the same results as with the new stubs, the console shows no errors, and the `layout_css` screenshots match.

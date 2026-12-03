@@ -392,6 +392,23 @@
         </div>
       </div>
       
+      [[4]]
+      List of 10
+       $ name      : chr "periscope2"
+       $ version   : chr "<version>"
+       $ src       :List of 1
+        ..$ file: chr "www"
+       $ meta      : NULL
+       $ script    :List of 2
+        ..$ src : chr "periscope2.js"
+        ..$ type: chr "module"
+       $ stylesheet: chr "periscope2.css"
+       $ head      : NULL
+       $ attachment: NULL
+       $ package   : chr "periscope2"
+       $ all_files : logi TRUE
+       - attr(*, "class")= chr "html_dependency"
+      
 
 # add_ui_header - html title
 

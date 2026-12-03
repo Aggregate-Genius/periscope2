@@ -87,3 +87,23 @@
              call. = FALSE)
     }
 }
+
+
+# UI ----------------------------
+
+# The HTML dependency for the package JavaScript and CSS in inst/www/.
+# create_application_dashboard() attaches it after the page, so Shiny puts the
+# files in <head> after the CSS and JS of bs4Dash and the other libraries, and
+# before the app's own www/css/custom.css and www/js/custom.js.
+# periscope2.js loads as an ES module, so it runs after the page is parsed.
+# The version is part of the URL, so browsers fetch the files again after a
+# package update.
+periscope2_dependency <- function() {
+    htmltools::htmlDependency(
+        name       = "periscope2",
+        version    = as.character(utils::packageVersion("periscope2")),
+        src        = "www",
+        package    = "periscope2",
+        script     = list(src = "periscope2.js", type = "module"),
+        stylesheet = "periscope2.css")
+}

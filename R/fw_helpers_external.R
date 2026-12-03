@@ -51,7 +51,9 @@ create_application_dashboard <- function() {
                                              freshTheme = create_theme(),
                                              dark       = NULL,
                                              help       = NULL,
-                                             preloader  = shiny::isolate(.g_opts$loading_indicator)))))
+                                             preloader  = shiny::isolate(.g_opts$loading_indicator)))),
+        # after the page, so the package CSS loads after the library CSS
+        periscope2_dependency())
 }
 
 create_theme <- function() {
