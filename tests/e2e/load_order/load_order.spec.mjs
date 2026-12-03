@@ -53,14 +53,36 @@ test.describe('load order', () => {
         await expect(probe).toHaveCSS('padding-top', '30px');
     });
 
-    test('app custom.js runs before periscope2.js, and the extension runs after it', async ({ page }) => {
+    test('app custom.js runs while the page loads, and the extension after the page is read', async ({ page }) => {
         await openApp(page, 'load_order');
 
         expect(await page.evaluate(() => window.loadOrderLog)).toEqual([
-            { name: 'custom.js', periscope2Ran: false },
-            { name: 'ext.js', periscope2Ran: true },
+            { name: 'custom.js', readyState: 'loading' },
+            { name: 'ext.js', readyState: 'interactive' },
         ]);
-        await expect(page.locator('#js_order')).toHaveText('custom.js, then periscope2.js, then ext.js');
+        await expect(page.locator('#js_order td.observed')).toHaveText([
+            'custom.js, while the page was still loading',
+            'ext.js, after the page had loaded',
+        ]);
+    });
+
+    test('periscope2.js runs after app custom.js and before the extension', async ({ page }) => {
+        // periscope2.js exposes nothing, so for this test only, add a line to the end of
+        // the file as it is served that records when it runs, as custom.js and ext.js do.
+        await page.route(/\/periscope2\.js$/, async (route) => {
+            const response = await route.fetch();
+            const body = `${await response.text()}
+window.loadOrderLog?.push({ name: 'periscope2.js', readyState: document.readyState });
+`;
+            await route.fulfill({ response, body });
+        });
+        await openApp(page, 'load_order');
+
+        expect(await page.evaluate(() => window.loadOrderLog)).toEqual([
+            { name: 'custom.js', readyState: 'loading' },
+            { name: 'periscope2.js', readyState: 'interactive' },
+            { name: 'ext.js', readyState: 'interactive' },
+        ]);
     });
 
     test('logs no console errors', async ({ page }) => {
