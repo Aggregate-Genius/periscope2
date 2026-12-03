@@ -39,6 +39,7 @@ Each app shows its instructions on the page.
 | `alerts` | `createPSAlert()`: each status, with and without a title, closable and not, `width`, `selector` in place of `id`, a duplicate alert, an unknown status, and the value the server receives when each alert is shown and closed |
 | `react_table_tooltips` | Download button tooltips on `downloadableReactTable`: a table on page load, one with a single download type, one added after page load, and one added after page load where the app calls `initializeReactTableTooltips()` |
 | `layout_css` | The page parts the package CSS styles: header, both sidebars, the app info dialog, download buttons, the table and plot modules, a shiny table and the app reset button. Fixed data and no announcement banner, so it looks the same on every run |
+| `load_order` | The load order of periscope2's files, a test extension's files registered with `register_extension()`, and the app's own `www/css/custom.css` and `www/js/custom.js`: their order in `<head>`, which CSS rule wins, the order the scripts run in, and no console errors |
 
 ## Functional tests
 
