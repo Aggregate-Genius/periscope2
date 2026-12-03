@@ -1,5 +1,5 @@
 # Test app: page layout and package CSS
-# Run from the package root: Rscript tests/e2e/run_app.R layout_css
+# Run from the package root: Rscript tests/e2e/launcher.R layout_css
 #
 # Shows the page parts that the package CSS styles, with fixed data, so the
 # page looks the same on every run. Used for screenshot references.

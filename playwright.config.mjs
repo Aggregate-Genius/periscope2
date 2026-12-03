@@ -1,5 +1,5 @@
 // Playwright end-to-end tests for the test apps in tests/e2e/.
-// Each app is started with tests/e2e/run_app.R, which runs it from the package source.
+// Each app is started with tests/e2e/launcher.R, which runs it from the package source.
 
 import { defineConfig, devices } from '@playwright/test';
 import { apps, appUrl } from './tests/e2e/apps.mjs';
@@ -20,7 +20,7 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     webServer: Object.keys(apps).map((app) => ({
-        command: `Rscript tests/e2e/run_app.R ${app} ${apps[app]}`,
+        command: `Rscript tests/e2e/launcher.R ${app} ${apps[app]}`,
         url: appUrl(app),
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

@@ -2,7 +2,7 @@
 
 Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
 
-Each app folder holds only that app's own files under `program/`. `run_app.R` builds a complete app each time:
+Each app folder holds only that app's own files under `program/`. `launcher.R` builds a complete app each time:
 
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
 2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
@@ -16,15 +16,15 @@ The package JavaScript and CSS reach the apps exactly as they reach any generate
 From the package root:
 
 ```bash
-Rscript tests/e2e/run_app.R alerts 8102
+Rscript tests/e2e/launcher.R alerts 8102
 ```
 
 Then open http://127.0.0.1:8102. Or, in an R session started in the package root:
 
 ```r
-source("tests/e2e/run_app.R")
-run_app()           # lists the test apps
-run_app("alerts")
+source("tests/e2e/launcher.R")
+run_test_app()      # lists the test apps
+run_test_app("alerts")
 ```
 
 Each app shows its instructions on the page.
@@ -56,7 +56,7 @@ npm run test:e2e                  # about 1.5 minutes
 
 Run only one Playwright run at a time in a checkout: runs share the app ports and `test-results/`, and break each other.
 
-Playwright starts each app with `run_app.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
+Playwright starts each app with `launcher.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
 
 Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug. Playwright shows them as `✘` and counts them as passed while the bug is there. When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
 

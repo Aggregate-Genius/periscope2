@@ -15,12 +15,12 @@
 # reach the app the same way they reach any generated app.
 #
 # Usage, from the package root:
-#   Rscript tests/e2e/run_app.R <app> [port]
+#   Rscript tests/e2e/launcher.R <app> [port]
 #
 # Or in an R session started in the package root:
-#   source("tests/e2e/run_app.R")
-#   run_app()           # lists the test apps
-#   run_app("alerts")
+#   source("tests/e2e/launcher.R")
+#   run_test_app()      # lists the test apps
+#   run_test_app("alerts")
 
 #' test_apps
 #'   Lists the test apps: the folders in tests/e2e/ that hold a program/ folder
@@ -32,7 +32,7 @@ test_apps <- function(pkg_root = ".") {
     basename(dirname(Sys.glob(file.path(pkg_root, "tests", "e2e", "*", "program"))))
 }
 
-#' run_app
+#' run_test_app
 #'   Builds a test app from the current package source and templates, and runs it
 #'
 #' @param app            name of the test app to run. When NULL, lists the test apps
@@ -42,15 +42,15 @@ test_apps <- function(pkg_root = ".") {
 #'
 #' @return the test app names, invisibly, when app is NULL. Otherwise it does not
 #'         return until the app stops
-run_app <- function(app            = NULL,
-                    port           = NULL,
-                    pkg_root       = ".",
-                    launch_browser = interactive()) {
+run_test_app <- function(app            = NULL,
+                         port           = NULL,
+                         pkg_root       = ".",
+                         launch_browser = interactive()) {
     apps <- test_apps(pkg_root)
 
     if (is.null(app)) {
         message("Test apps: ", paste(apps, collapse = ", "), "\n",
-                "Run one with run_app(\"<app>\").")
+                "Run one with run_test_app(\"<app>\").")
         return(invisible(apps))
     }
 
@@ -98,12 +98,12 @@ run_app <- function(app            = NULL,
 if (!interactive() && (sys.nframe() == 0)) {
     args <- commandArgs(trailingOnly = TRUE)
     if (length(args) < 1) {
-        stop("Usage: Rscript tests/e2e/run_app.R <app> [port]\n",
+        stop("Usage: Rscript tests/e2e/launcher.R <app> [port]\n",
              "Test apps: ", paste(test_apps(), collapse = ", "), call. = FALSE)
     }
     port <- NULL
     if (length(args) > 1) {
         port <- args[2]
     }
-    run_app(app = args[1], port = port)
+    run_test_app(app = args[1], port = port)
 }
