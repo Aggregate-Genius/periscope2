@@ -122,11 +122,25 @@ jobs:
     steps:
       - checkout
 
+      # Node is installed with nvm (Node Version Manager).
+      # Each run step starts a new shell, so the nvm loader is added to $BASH_ENV,
+      # which CircleCI sources at the start of every later step.
       - run:
-          name: Install Node
+          name: Install Node and NPM
           command: |
-            curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-            sudo apt-get install -yq nodejs
+            export NVM_DIR="$HOME/.nvm"
+            mkdir -p "$NVM_DIR"
+            curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+
+            echo 'export NVM_DIR="$HOME/.nvm"' >> "$BASH_ENV"
+            echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> "$BASH_ENV"
+            # $BASH_ENV takes effect from the next step, so load nvm here too.
+            # No existence check: if the nvm install failed, stop here with a clear error.
+            . "$NVM_DIR/nvm.sh"
+
+            nvm install 24
+            nvm alias default 24
+
             node --version
             npm --version
 
