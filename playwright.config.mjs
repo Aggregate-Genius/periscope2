@@ -4,6 +4,11 @@
 import { defineConfig, devices } from '@playwright/test';
 import { apps, appUrl } from './tests/e2e/apps.mjs';
 
+// Use the Rscript of the R that R_HOME points to, when it is set. In an RStudio
+// terminal that is the session's R, and the Rscript on PATH may be a different
+// R install. When R_HOME is not set, use Rscript from PATH.
+const rscript = process.env.R_HOME ? `"${process.env.R_HOME}/bin/Rscript"` : 'Rscript';
+
 export default defineConfig({
     testDir: './tests/e2e',
     testMatch: '**/*.spec.mjs',
@@ -20,7 +25,7 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     webServer: Object.keys(apps).map((app) => ({
-        command: `Rscript tests/e2e/launcher.R ${app} ${apps[app]}`,
+        command: `${rscript} tests/e2e/launcher.R ${app} ${apps[app]}`,
         url: appUrl(app),
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

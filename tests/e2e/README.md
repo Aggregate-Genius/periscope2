@@ -57,7 +57,7 @@ npm run test:e2e                  # about 1.5 minutes
 
 Run only one Playwright run at a time in a checkout: runs share the app ports and `test-results/`, and break each other.
 
-Playwright starts each app with `launcher.R` on the port listed in `apps.mjs`, or uses it if it is already running. Tests run one at a time, because each app is a single R process.
+Playwright starts each app with `launcher.R` on the port listed in `apps.mjs`, or uses it if it is already running. When `R_HOME` is set, as it is in an RStudio terminal, it runs `$R_HOME/bin/Rscript`, so the apps use the same R and packages as the RStudio session even when the `Rscript` on `PATH` is a different R install. Otherwise it runs `Rscript` from `PATH`. Tests run one at a time, because each app is a single R process.
 
 Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug. Playwright shows them as `✘` and counts them as passed while the bug is there. When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
 
