@@ -4,7 +4,7 @@
 \alias{register_extension}
 \title{Register a periscope2 extension}
 \usage{
-register_extension(name, dependency = NULL, markers = NULL)
+register_extension(name, dependency = NULL, legacy_blocks = NULL)
 }
 \arguments{
 \item{name}{Name of the extension, usually the extension's package name. Registering the same name
@@ -14,22 +14,22 @@ again replaces the earlier registration and keeps its place in the load order.}
 Its name must not be "periscope2", nor the dependency name of another registered extension,
 because htmltools keeps only one dependency per name.}
 
-\item{markers}{\code{NULL}, or a list with one entry per block of code that the extension's earlier versions
-put in apps' \code{custom.js} or \code{custom.css}. Each entry is
-\code{list(file = "js" or "css", start = "start marker", end = "end marker")}, where
-\code{start} and \code{end} are the different texts that start and end the block.
+\item{legacy_blocks}{\code{NULL}, or a list with one entry per block of code that the extension's earlier
+versions put in apps' \code{custom.js} or \code{custom.css}, for migrating those apps.
+Each entry is \code{list(file = "js" or "css", start = "start marker", end = "end marker")},
+where \code{start} and \code{end} are the different texts that start and end the block.
 An extension can register any number of blocks, in either file, inside or outside the
 periscope2 section.}
 }
 \value{
-The registration, invisibly: a list with \code{name}, \code{dependency} and \code{markers}.
+The registration, invisibly: a list with \code{name}, \code{dependency} and \code{legacy_blocks}.
 }
 \description{
 Registers a package that builds on periscope2, so that every periscope2 app loads the extension's own
 JavaScript and CSS, and so that apps still holding code from the extension's earlier versions can be found.
 }
 \details{
-At least one of \code{dependency} and \code{markers} must be given.
+At least one of \code{dependency} and \code{legacy_blocks} must be given.
 }
 \section{Load order}{
 
@@ -42,10 +42,10 @@ Give the extension's script \code{type = "module"} so it runs after periscope2's
 A classic script runs as soon as it is parsed, before periscope2's JavaScript.
 }
 
-\section{Markers}{
+\section{Legacy blocks}{
 
 Before 'periscope2' 0.5.0, apps held the package JavaScript and CSS in their own \code{custom.js} and
-\code{custom.css}, and extensions could add blocks of their own. The registered markers let periscope2
+\code{custom.css}, and extensions could add blocks of their own. The registered legacy blocks let periscope2
 find the extension's old blocks in an app, so the app's developer can be told to remove them.
 }
 
@@ -59,15 +59,15 @@ if (interactive()) {
     # In the R/zzz.R file of a package called "myextension"
     .onLoad <- function(libname, pkgname) {
         periscope2::register_extension(
-            name       = "myextension",
-            dependency = htmltools::htmlDependency(
+            name          = "myextension",
+            dependency    = htmltools::htmlDependency(
                 name       = "myextension",
                 version    = as.character(utils::packageVersion("myextension")),
                 src        = "www",
                 package    = "myextension",
                 script     = list(src = "myextension.js", type = "module"),
                 stylesheet = "myextension.css"),
-            markers    = list(
+            legacy_blocks = list(
                 list(file  = "css",
                      start = "/* myextension variables start */",
                      end   = "/* myextension variables end */"),

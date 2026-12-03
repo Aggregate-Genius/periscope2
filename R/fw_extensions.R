@@ -1,6 +1,7 @@
 # EXTENSION REGISTRY -----------------------------------------
 # -- Packages that build on periscope2 register their own   --
-# -- JavaScript and CSS, and the markers of old app blocks   --
+# -- JavaScript and CSS, and the blocks their earlier       --
+# -- versions put in apps' custom.js and custom.css         --
 
 .extensions          <- new.env(parent = emptyenv())
 .extensions$registry <- list()
@@ -11,21 +12,21 @@
 #' Registers a package that builds on periscope2, so that every periscope2 app loads the extension's own
 #' JavaScript and CSS, and so that apps still holding code from the extension's earlier versions can be found.
 #'
-#' @param name       Name of the extension, usually the extension's package name. Registering the same name
-#'                   again replaces the earlier registration and keeps its place in the load order.
-#' @param dependency \code{NULL}, or one \code{htmltools::htmlDependency()} with the extension's JavaScript and CSS.
-#'                   Its name must not be "periscope2", nor the dependency name of another registered extension,
-#'                   because htmltools keeps only one dependency per name.
-#' @param markers    \code{NULL}, or a list with one entry per block of code that the extension's earlier versions
-#'                   put in apps' \code{custom.js} or \code{custom.css}. Each entry is
-#'                   \code{list(file = "js" or "css", start = "start marker", end = "end marker")}, where
-#'                   \code{start} and \code{end} are the different texts that start and end the block.
-#'                   An extension can register any number of blocks, in either file, inside or outside the
-#'                   periscope2 section.
+#' @param name          Name of the extension, usually the extension's package name. Registering the same name
+#'                      again replaces the earlier registration and keeps its place in the load order.
+#' @param dependency    \code{NULL}, or one \code{htmltools::htmlDependency()} with the extension's JavaScript and CSS.
+#'                      Its name must not be "periscope2", nor the dependency name of another registered extension,
+#'                      because htmltools keeps only one dependency per name.
+#' @param legacy_blocks \code{NULL}, or a list with one entry per block of code that the extension's earlier
+#'                      versions put in apps' \code{custom.js} or \code{custom.css}, for migrating those apps.
+#'                      Each entry is \code{list(file = "js" or "css", start = "start marker", end = "end marker")},
+#'                      where \code{start} and \code{end} are the different texts that start and end the block.
+#'                      An extension can register any number of blocks, in either file, inside or outside the
+#'                      periscope2 section.
 #'
-#' @details At least one of \code{dependency} and \code{markers} must be given.
+#' @details At least one of \code{dependency} and \code{legacy_blocks} must be given.
 #'
-#' @return The registration, invisibly: a list with \code{name}, \code{dependency} and \code{markers}.
+#' @return The registration, invisibly: a list with \code{name}, \code{dependency} and \code{legacy_blocks}.
 #'
 #' @section Load order:
 #' Apps load periscope2's own files first, then the registered extensions' files in the order the extensions
@@ -36,9 +37,9 @@
 #' Give the extension's script \code{type = "module"} so it runs after periscope2's JavaScript.
 #' A classic script runs as soon as it is parsed, before periscope2's JavaScript.
 #'
-#' @section Markers:
+#' @section Legacy blocks:
 #' Before 'periscope2' 0.5.0, apps held the package JavaScript and CSS in their own \code{custom.js} and
-#' \code{custom.css}, and extensions could add blocks of their own. The registered markers let periscope2
+#' \code{custom.css}, and extensions could add blocks of their own. The registered legacy blocks let periscope2
 #' find the extension's old blocks in an app, so the app's developer can be told to remove them.
 #'
 #' @section Usage:
@@ -49,15 +50,15 @@
 #'     # In the R/zzz.R file of a package called "myextension"
 #'     .onLoad <- function(libname, pkgname) {
 #'         periscope2::register_extension(
-#'             name       = "myextension",
-#'             dependency = htmltools::htmlDependency(
+#'             name          = "myextension",
+#'             dependency    = htmltools::htmlDependency(
 #'                 name       = "myextension",
 #'                 version    = as.character(utils::packageVersion("myextension")),
 #'                 src        = "www",
 #'                 package    = "myextension",
 #'                 script     = list(src = "myextension.js", type = "module"),
 #'                 stylesheet = "myextension.css"),
-#'             markers    = list(
+#'             legacy_blocks = list(
 #'                 list(file  = "css",
 #'                      start = "/* myextension variables start */",
 #'                      end   = "/* myextension variables end */"),
@@ -68,17 +69,17 @@
 #' }
 #'
 #' @export
-register_extension <- function(name, dependency = NULL, markers = NULL) {
+register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
     .check_extension_name(name)
-    if (is.null(dependency) && is.null(markers)) {
-        stop("register_extension(): give at least one of 'dependency' and 'markers'", call. = FALSE)
+    if (is.null(dependency) && is.null(legacy_blocks)) {
+        stop("register_extension(): give at least one of 'dependency' and 'legacy_blocks'", call. = FALSE)
     }
     .check_extension_dependency(dependency, name)
-    .check_extension_markers(markers)
+    .check_extension_legacy_blocks(legacy_blocks)
 
-    entry <- list(name       = name,
-                  dependency = dependency,
-                  markers    = markers)
+    entry <- list(name          = name,
+                  dependency    = dependency,
+                  legacy_blocks = legacy_blocks)
     .extensions$registry[[name]] <- entry
     invisible(entry)
 }
@@ -118,26 +119,26 @@ register_extension <- function(name, dependency = NULL, markers = NULL) {
     invisible(NULL)
 }
 
-.check_extension_markers <- function(markers) {
-    if (is.null(markers)) {
+.check_extension_legacy_blocks <- function(legacy_blocks) {
+    if (is.null(legacy_blocks)) {
         return(invisible(NULL))
     }
-    if (!is.list(markers) || inherits(markers, "data.frame")) {
-        stop("register_extension(): 'markers' must be NULL or a list of list(file, start, end) entries",
+    if (!is.list(legacy_blocks) || inherits(legacy_blocks, "data.frame")) {
+        stop("register_extension(): 'legacy_blocks' must be NULL or a list of list(file, start, end) entries",
              call. = FALSE)
     }
-    if (any(c("file", "start", "end") %in% names(markers))) {
-        stop("register_extension(): 'markers' must be a list of entries. ",
-             "Wrap a single entry in list(): markers = list(list(file = , start = , end = ))", call. = FALSE)
+    if (any(c("file", "start", "end") %in% names(legacy_blocks))) {
+        stop("register_extension(): 'legacy_blocks' must be a list of entries. ",
+             "Wrap a single entry in list(): legacy_blocks = list(list(file = , start = , end = ))", call. = FALSE)
     }
-    if (length(markers) == 0) {
-        stop("register_extension(): 'markers' must be NULL or a non-empty list", call. = FALSE)
+    if (length(legacy_blocks) == 0) {
+        stop("register_extension(): 'legacy_blocks' must be NULL or a non-empty list", call. = FALSE)
     }
 
     keys <- character(0)
-    for (i in seq_along(markers)) {
-        entry <- markers[[i]]
-        where <- paste0("register_extension(): 'markers' entry ", i)
+    for (i in seq_along(legacy_blocks)) {
+        entry <- legacy_blocks[[i]]
+        where <- paste0("register_extension(): 'legacy_blocks' entry ", i)
         if (!is.list(entry) || is.null(names(entry)) ||
             !setequal(names(entry), c("file", "start", "end")) || length(entry) != 3) {
             stop(where, " must be a list with exactly the elements 'file', 'start' and 'end'", call. = FALSE)
@@ -170,14 +171,14 @@ register_extension <- function(name, dependency = NULL, markers = NULL) {
     unname(Filter(Negate(is.null), deps))
 }
 
-# registered marked blocks, one row per block, in registration order
-.extension_markers <- function() {
+# registered legacy blocks, one row per block, in registration order
+.extension_legacy_blocks <- function() {
     rows <- lapply(.extensions$registry, function(entry) {
-        lapply(entry$markers, function(marker) {
+        lapply(entry$legacy_blocks, function(block) {
             data.frame(extension = entry$name,
-                       file      = marker$file,
-                       start     = marker$start,
-                       end       = marker$end,
+                       file      = block$file,
+                       start     = block$start,
+                       end       = block$end,
                        stringsAsFactors = FALSE)
         })
     })
