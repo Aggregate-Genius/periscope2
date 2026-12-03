@@ -134,7 +134,7 @@ jobs:
 
             echo 'export NVM_DIR="$HOME/.nvm"' >> "$BASH_ENV"
             echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> "$BASH_ENV"
-            # $BASH_ENV takes effect from the next step, so load nvm here too.
+
             # No existence check: if the nvm install failed, stop here with a clear error.
             . "$NVM_DIR/nvm.sh"
 
