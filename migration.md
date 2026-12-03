@@ -25,7 +25,7 @@ All three are released together in 0.5.0.
 - They are loaded as one `htmltools::htmlDependency`, attached in `create_application_dashboard()`, so existing apps need no `ui.R` change.
 - `periscope2.js` is an ES module, so it runs after the app's `custom.js`. It exposes nothing globally: there is no `window.periscope2` object, because once `initializeReactTableTooltips()` is a no-op no package function needs to be public. The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
 - Package CSS loads before the app's CSS, so apps can override it.
-- Extension packages register their own JavaScript and CSS with `register_extension()`. These load after periscope2's files and before the app's. Nothing in periscope2 names a particular extension.
+- Extension packages register their own JavaScript and CSS with `register_extension()`. Their CSS loads after periscope2's CSS and before the app's `custom.css`. Their JavaScript, as a module, runs after periscope2's JavaScript. Nothing in periscope2 names a particular extension.
 - `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 and is removed in 0.6.0. Until the tooltip fix lands (see Tests and modernization), it keeps running the current setup.
 - The template `custom.js` and `custom.css` for generated apps become short stubs for the app's own code. Each stub is a comment only, saying the file is for the app's own code. The sample app keeps its own code in its files.
 

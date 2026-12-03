@@ -33,13 +33,16 @@ At least one of \code{dependency} and \code{legacy_blocks} must be given.
 }
 \section{Load order}{
 
-Apps load periscope2's own files first, then the registered extensions' files in the order the extensions
-were registered, then the app's own \code{custom.js} and \code{custom.css}. App CSS therefore overrides
-extension CSS, which overrides periscope2's CSS.
+In the page, periscope2's own files come first, then the registered extensions' files in the order the
+extensions were registered, then the app's own \code{custom.css} and \code{custom.js}.
 
-periscope2's JavaScript is an ES module, and modules run after the page is parsed, in document order.
-Give the extension's script \code{type = "module"} so it runs after periscope2's JavaScript.
-A classic script runs as soon as it is parsed, before periscope2's JavaScript.
+For CSS, that order decides which rule wins: app CSS overrides extension CSS, which overrides periscope2's CSS.
+
+For JavaScript, the order the scripts run in depends on their type. periscope2's JavaScript is an ES module,
+and modules run after the page is parsed, in the order they appear in the page. Give the extension's script
+\code{type = "module"} so it runs after periscope2's JavaScript. A classic script runs as soon as it is
+parsed, so the app's \code{custom.js}, and an extension script without \code{type = "module"}, run before
+periscope2's JavaScript.
 }
 
 \section{Legacy blocks}{

@@ -2,13 +2,19 @@
 
 ## New Features
 
-* New `register_extension()` for packages that build on periscope2. An extension registers its own JavaScript and CSS, which every periscope2 app then loads after periscope2's files and before the app's own `custom.js` and `custom.css`. It can also register the start and end markers of the blocks its earlier versions put in apps' `custom.js` and `custom.css`.
+* New `register_extension()` for packages that build on periscope2:
+  * An extension registers its own JavaScript and CSS, which every periscope2 app then loads.
+  * Its CSS comes after periscope2's CSS and before the app's `custom.css`, so app styles still override it.
+  * When its JavaScript is an ES module (`type = "module"`), it runs after periscope2's JavaScript.
+  * It can also register the start and end markers of the blocks its earlier versions put in apps' `custom.js` and `custom.css`.
 
 ## Enhancements
 
-* periscope2's own JavaScript and CSS now ship in the package and load automatically in every app, through `create_application_dashboard()`, which every app's `ui.R` already calls. They are no longer copied into apps' `www/js/custom.js` and `www/css/custom.css`.
-* New apps' `custom.js` and `custom.css` are short stubs for the app's own code. The sample app keeps its example code in them.
-* Apps created with earlier versions still have the old package code in their own `custom.js` and `custom.css`. They keep working, with both copies running, until the old code is removed.
+* periscope2's own JavaScript and CSS now ship in the package:
+  * They load automatically in every app, through the `periscope2:::create_application_dashboard()` call that every app's `ui.R` already has.
+  * They are no longer copied into apps' `www/js/custom.js` and `www/css/custom.css`.
+  * New apps' `custom.js` and `custom.css` are short stubs for the app's own code.
+  * Apps created with earlier versions still have the old package code in their own `custom.js` and `custom.css`. They keep working, with both copies running, until the old code is removed.
 
 ## Bug Fixes
 
