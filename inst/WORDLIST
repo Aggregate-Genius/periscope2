@@ -7,7 +7,9 @@ DT
 Downloader
 Dropdown
 DropdownMenu
+ES
 JS
+JavaScript
 Navbar
 RStudio
 ResetApp
@@ -59,6 +61,7 @@ gitignore
 hoverOpts
 hovertext
 htmlOutput
+htmltools
 http
 https
 httr
