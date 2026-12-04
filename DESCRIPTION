@@ -24,6 +24,7 @@ Imports:
     bs4Dash (>= 2.3),
     fresh,
     grDevices,
+    htmltools,
     lubridate,
     methods,
     reactable,

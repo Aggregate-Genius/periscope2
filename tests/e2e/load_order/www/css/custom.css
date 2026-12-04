@@ -1,0 +1,6 @@
+/* App CSS for the load_order test app.
+   Same selector as periscope2.css and the extension's ext.css. Overrides the
+   padding-top that both set. */
+.help-block {
+    padding-top: 30px;
+}

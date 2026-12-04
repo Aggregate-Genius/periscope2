@@ -38,7 +38,7 @@ fw_get_user_log <- function() {
 #' @keywords internal
 #' @noRd
 create_application_dashboard <- function() {
-    list(
+    c(list(
         shiny::fluidRow(shiny::column(width = 12, shiny::div(id = "announceAlert"))),
         shiny::fluidRow(shiny::column(width = 12, shiny::div(id = "headerAlert"))),
         shiny::fluidRow(shiny::column(width = 12,
@@ -51,7 +51,11 @@ create_application_dashboard <- function() {
                                              freshTheme = create_theme(),
                                              dark       = NULL,
                                              help       = NULL,
-                                             preloader  = shiny::isolate(.g_opts$loading_indicator)))))
+                                             preloader  = shiny::isolate(.g_opts$loading_indicator)))),
+        # after the page, so the package CSS loads after the library CSS,
+        # then registered extensions, so their files load after periscope2's
+        periscope2_dependency()),
+      .extension_dependencies())
 }
 
 create_theme <- function() {
