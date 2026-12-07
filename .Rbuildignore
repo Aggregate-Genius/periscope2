@@ -17,6 +17,7 @@
 ^\.claude$
 ^AGENTS\.md$
 ^CLAUDE\.md$
+^migration\.md$
 ^tests/e2e$
 ^package\.json$
 ^package-lock\.json$
