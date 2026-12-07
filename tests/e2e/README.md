@@ -1,13 +1,16 @@
 # End-to-end test apps
 
-Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS. They are the reference for how each feature should behave, for checking by hand and for the functional tests.
+Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS.
+They are the reference for how each feature should behave, for checking by hand and for the functional tests.
 
-Each app folder holds only that app's own files under `program/`. `launcher.R` builds a complete app each time:
+Each app folder holds only that app's own files under `program/`.
+`launcher.R` builds a complete app each time:
 
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
 2. creates a blank app with `create_application()` in a new temp folder, with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
 3. copies the test app's `program/` files over the generated ones
-4. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`. An app that has its own `program/ui_header.R` keeps the title set there
+4. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`.
+   An app that has its own `program/ui_header.R` keeps the title set there
 5. runs the app
 
 The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps must not include `www/` files.
@@ -20,7 +23,8 @@ From the package root:
 Rscript tests/e2e/launcher.R alerts 8102
 ```
 
-Then open http://127.0.0.1:8102. Or, in an R session started in the package root:
+Then open http://127.0.0.1:8102.
+Or, in an R session started in the package root:
 
 ```r
 source("tests/e2e/launcher.R")
@@ -43,7 +47,9 @@ Each app shows its instructions on the page.
 
 Each app has Playwright tests in `<app>/<app>.spec.mjs`.
 
-**When to run them:** before and after any change to the package JavaScript or CSS, or to the app templates, and before opening a pull request with such changes. CI also runs them. For R-only changes, the testthat tests are enough.
+**When to run them:** before and after any change to the package JavaScript or CSS, or to the app templates, and before opening a pull request with such changes.
+CI also runs them.
+For R-only changes, the testthat tests are enough.
 
 **How to run them,** from the package root:
 
@@ -53,13 +59,21 @@ npx playwright install chromium   # once
 npm run test:e2e                  # about 1.5 minutes
 ```
 
-**Reading the results:** the summary line is what counts. "N passed" with no failures means everything is as expected, including the tests for known bugs. Those are expected to fail until the bug is fixed, so they show `✘` but still count as passed. If a test fails, `npx playwright show-report` shows the failed step and a trace of the page.
+**Reading the results:** the summary line is what counts.
+"N passed" with no failures means everything is as expected, including the tests for known bugs.
+Those are expected to fail until the bug is fixed, so they show `✘` but still count as passed.
+If a test fails, `npx playwright show-report` shows the failed step and a trace of the page.
 
 Run only one Playwright run at a time in a checkout: runs share the app ports and `test-results/`, and break each other.
 
-Playwright starts each app with `launcher.R` on the port listed in `apps.mjs`, or uses it if it is already running. When `R_HOME` is set, as it is in an RStudio terminal, it runs `$R_HOME/bin/Rscript`, so the apps use the same R and packages as the RStudio session even when the `Rscript` on `PATH` is a different R install. Otherwise it runs `Rscript` from `PATH`. Tests run one at a time, because each app is a single R process.
+Playwright starts each app with `launcher.R` on the port listed in `apps.mjs`, or uses it if it is already running.
+When `R_HOME` is set, as it is in an RStudio terminal, it runs `$R_HOME/bin/Rscript`, so the apps use the same R and packages as the RStudio session even when the `Rscript` on `PATH` is a different R install.
+Otherwise it runs `Rscript` from `PATH`.
+Tests run one at a time, because each app is a single R process.
 
-Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug. Playwright shows them as `✘` and counts them as passed while the bug is there. When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
+Tests for known bugs check the correct behavior and are marked `test.fail()`, with a reason naming the bug.
+Playwright shows them as `✘` and counts them as passed while the bug is there.
+When a fix lands, the test passes, Playwright reports it as failing because it was expected to fail, and the marker should be removed.
 
 ## Screenshots
 
@@ -69,8 +83,13 @@ Run after changes to how generated apps look, mainly CSS changes:
 npm run screenshots
 ```
 
-saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/current/` (not committed). Compare them with `layout_css/screenshots/reference/` by eye, or ask Claude to compare them. Fonts render differently on each operating system, so this is a review step and not a pass/fail test. When a change to the look is intended, copy the new screenshots into `reference/`.
+saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/current/` (not committed).
+Compare them with `layout_css/screenshots/reference/` by eye, or ask Claude to compare them.
+Fonts render differently on each operating system, so this is a review step and not a pass/fail test.
+When a change to the look is intended, copy the new screenshots into `reference/`.
 
 ## Adding an app
 
-Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`, and a one-line `tests/e2e/<name>/title.txt` with the app's header title. Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run. Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
+Create `tests/e2e/<name>/program/` with only the files that differ from the blank template, usually `ui_body.R` and `server_local.R`, and a one-line `tests/e2e/<name>/title.txt` with the app's header title.
+Start each file with a comment naming the app, put the steps to check on the page, and use fixed data so the app looks the same on every run.
+Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.
