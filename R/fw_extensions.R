@@ -177,11 +177,15 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
     for (i in seq_along(legacy_blocks)) {
         entry <- legacy_blocks[[i]]
         where <- paste0("register_extension(): 'legacy_blocks' entry ", i)
-        if (!is.list(entry) || is.null(names(entry)) ||
-            !setequal(names(entry), c("file", "start", "end")) || (length(entry) != 3)) {
+        if (!is.list(entry) ||
+            is.null(names(entry)) ||
+            !setequal(names(entry), c("file", "start", "end")) ||
+            (length(entry) != 3)) {
             stop(where, " must be a list with exactly the elements 'file', 'start' and 'end'", call. = FALSE)
         }
-        if (!is.character(entry$file) || (length(entry$file) != 1) || is.na(entry$file) ||
+        if (!is.character(entry$file) ||
+            (length(entry$file) != 1) ||
+            is.na(entry$file) ||
             !(entry$file %in% c("js", "css"))) {
             stop(where, ": 'file' must be \"js\" or \"css\"", call. = FALSE)
         }
