@@ -2,8 +2,7 @@
  *
  * Loaded in every periscope2 app as an ES module, through the HTML dependency
  * from periscope2_dependency(). As a module it runs in strict mode, after the
- * page has been parsed, so after the app's own www/js/custom.js. It creates no
- * global variables, except initializeReactTableTooltips().
+ * page has been parsed, so after the app's own www/js/custom.js.
  */
 
 // Control busy indicator div in the header
