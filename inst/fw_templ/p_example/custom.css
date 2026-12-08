@@ -4,17 +4,20 @@
 
 /* Links styling */
 /* Make links blue, except navigation links (.nav-link) such as the sidebar
-   menu items. */
-a:not(.nav-link) {
+   menu items, and the app title in the header (#app_info). */
+a:not(.nav-link):not(#app_info) {
     color: #007bff!important;
 }
 
 a:hover:not(.nav-link) {
-    color          : #0056B3 !important;
     text-decoration: underline!important;
 }
 
-a:focus:not(.nav-link) {
+a:hover:not(.nav-link):not(#app_info) {
+    color: #0056B3 !important;
+}
+
+a:focus:not(.nav-link):not(#app_info) {
     color: #003875!important;
 }
 /* End of links styling */
