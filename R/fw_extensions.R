@@ -236,16 +236,12 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
                        end       = block$end)
         })
     })
-    rows <- unlist(rows, recursive = FALSE)
-    if (length(rows) == 0) {
-        return(data.frame(extension = character(0),
-                          file      = character(0),
-                          start     = character(0),
-                          end       = character(0)))
-    }
-    result <- do.call(rbind, unname(rows))
-    rownames(result) <- NULL
-    result
+    rows  <- unlist(rows, recursive = FALSE)
+    empty <- data.frame(extension = character(0),
+                        file      = character(0),
+                        start     = character(0),
+                        end       = character(0))
+    do.call(rbind, c(list(empty), unname(rows)))
 }
 
 # empties the registry (for tests)
