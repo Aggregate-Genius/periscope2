@@ -100,10 +100,10 @@ npm run screenshots
 
 saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/current/` (not committed).
 It empties that folder first, so only this run's screenshots are there.
-It then writes `layout_css/screenshots/current/compare.html`, which shows each reference image from `layout_css/screenshots/reference/` next to the new screenshot of the same name, labelled "Reference" and "Current".
+It then writes `layout_css/screenshots/current/compare.html`, which shows each new screenshot next to the reference image of the same name from `layout_css/screenshots/reference/`, labelled "Current" and "Reference", in that order.
 Open it in a browser and compare them by eye, or ask Claude to compare them.
-Click an image to open it on its own in a new tab, as wide as the window, with "Reference" or "Current" and the file name in the tab title and at the top of the page.
-There, press T to switch between the reference and current image in the same place, which makes small differences easier to see.
+Click an image to open it on its own in a new tab, as wide as the window, under "Current" and "Reference" tabs, with the kind and file name in the browser tab title.
+Switch between the two tabs, or press T, to see the current and reference image in the same place, which makes small differences easier to see.
 A screenshot with no reference image, or a reference with no new screenshot, shows as missing.
 Fonts render differently on each operating system, so this is a review step and not a pass/fail test.
 When a change to the look is intended, copy the new `.png` files from `current/` into `reference/` (not `compare.html`).

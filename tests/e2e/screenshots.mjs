@@ -3,8 +3,8 @@
 //
 // For each test app with a screenshots/ folder, it empties screenshots/current/ first,
 // so no screenshot from an earlier run is left there, and afterwards writes
-// screenshots/current/compare.html, which shows each reference and current image side by side
-// and opens each on its own, labelled, in a new tab.
+// screenshots/current/compare.html, which shows each current and reference image side by side
+// and opens each on its own in a new tab, under Current and Reference tabs.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,13 +23,13 @@ const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', 
 
 // The two kinds of image, the folder each is in (relative to current/) and its label.
 const kinds = {
-    reference: { dir: '../reference/', label: 'Reference' },
     current:   { dir: '',              label: 'Current' },
+    reference: { dir: '../reference/', label: 'Reference' },
 };
 
 // Links in the overview open the same page with #<kind>/<file> in a new tab. With a hash,
-// the page shows only that image, as wide as the window, labelled with its kind and name in the page
-// and the tab title, and T or the button switches between the reference and current image.
+// the page shows only that image, as wide as the window, under Current and Reference tabs,
+// with the kind and file name in the tab title. T switches to the other tab.
 const pageScript = `
 const files = JSON.parse(document.getElementById('files').textContent);
 const kinds = ${JSON.stringify(kinds)};
@@ -50,23 +50,42 @@ function showImage() {
     document.title = label;
     overview.hidden = true;
     view.hidden = false;
-    view.className = kind;
-    document.getElementById('view-label').textContent = label;
+    document.getElementById('view-name').textContent = file;
+    for (const tab of document.querySelectorAll('#view-tabs .tab')) {
+        const tabKind = tab.dataset.kind;
+        const present = files[tabKind].includes(file);
+        const active = tabKind === kind;
+        tab.classList.toggle('active', active);
+        tab.classList.toggle('disabled', !present);
+        tab.setAttribute('aria-selected', String(active));
+        tab.textContent = present ? kinds[tabKind].label : \`\${kinds[tabKind].label} (missing)\`;
+        if (present) {
+            tab.href = \`#\${tabKind}/\${encodeURIComponent(file)}\`;
+        } else {
+            tab.removeAttribute('href');
+        }
+    }
+    const panel = document.getElementById('view-panel');
+    panel.className = kind;
     const img = document.getElementById('view-img');
     img.src = kinds[kind].dir + encodeURIComponent(file);
     img.alt = label;
-    const toggle = document.getElementById('view-toggle');
-    const otherKind = other[kind];
-    toggle.hidden = !files[otherKind].includes(file);
-    toggle.textContent = \`Show \${kinds[otherKind].label.toLowerCase()} (T)\`;
-    toggle.onclick = () => { location.replace(\`#\${otherKind}/\${encodeURIComponent(file)}\`); };
 }
 
-document.addEventListener('keydown', (event) => {
-    const toggle = document.getElementById('view-toggle');
-    if (event.key.toLowerCase() === 't' && !document.getElementById('view').hidden && !toggle.hidden) {
-        toggle.click();
+// Switching tabs replaces the history entry, so Back leaves the image rather than going through every switch.
+document.getElementById('view-tabs').addEventListener('click', (event) => {
+    const tab = event.target.closest('.tab');
+    event.preventDefault();
+    if (tab?.hasAttribute('href')) {
+        location.replace(tab.getAttribute('href'));
     }
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 't' || document.getElementById('view').hidden) {
+        return;
+    }
+    const kind = location.hash.slice(1).split('/')[0];
+    document.querySelector(\`#view-tabs .tab[data-kind="\${other[kind]}"]\`)?.click();
 });
 window.addEventListener('hashchange', showImage);
 showImage();
@@ -87,8 +106,8 @@ function comparePage(app, referenceFiles, currentFiles) {
 <section>
   <h2>${escapeHtml(file)}</h2>
   <div class="pair">
-    <figure class="reference"><figcaption>Reference</figcaption>${imageCell('reference', file, referenceFiles.includes(file))}</figure>
     <figure class="current"><figcaption>Current</figcaption>${imageCell('current', file, currentFiles.includes(file))}</figure>
+    <figure class="reference"><figcaption>Reference</figcaption>${imageCell('reference', file, referenceFiles.includes(file))}</figure>
   </div>
 </section>`).join('\n');
     const title = `Screenshot review: ${escapeHtml(app)}`;
@@ -104,7 +123,9 @@ function comparePage(app, referenceFiles, currentFiles) {
   body { font-family: system-ui, sans-serif; margin: 0; color: #222; }
   #overview { margin: 1.5rem; }
   h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
-  p.note { margin: 0 0 1.5rem; color: #555; }
+  p.note { margin: 0 0 0.5rem; color: #555; }
+  p.note:last-of-type { margin-bottom: 1.5rem; }
+  p.note strong { color: #222; }
   section { margin-bottom: 2.5rem; }
   h2 { font-size: 1.1rem; font-family: ui-monospace, monospace; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -115,27 +136,37 @@ function comparePage(app, referenceFiles, currentFiles) {
   figcaption { color: var(--kind-color); }
   #overview img { width: 100%; border: 2px solid var(--kind-color); display: block; box-sizing: border-box; }
   .missing { border: 2px dashed #c33; color: #c33; padding: 2rem; text-align: center; }
-  #view header { position: sticky; top: 0; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; background: var(--kind-color); color: #fff; }
-  #view-label { font-size: 1.2rem; font-weight: 600; margin: 0; font-family: ui-monospace, monospace; }
-  #view header a { color: #fff; margin-left: auto; }
-  #view button { font: inherit; padding: 0.2rem 0.8rem; cursor: pointer; }
+  #view header { position: sticky; top: 0; z-index: 1; background: #fff; padding: 0.6rem 1rem 0; border-bottom: 1px solid #bbb; }
+  #view .title-row { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
+  #view-name { font-size: 1.2rem; font-weight: 600; margin: 0; font-family: ui-monospace, monospace; }
+  #view .title-row a { margin-left: auto; }
+  #view-tabs { display: flex; gap: 0.25rem; margin-bottom: -1px; }
+  #view-tabs .tab { padding: 0.4rem 1.2rem; border: 1px solid transparent; border-bottom: none; border-radius: 0.3rem 0.3rem 0 0; color: #1f5fa8; text-decoration: none; cursor: pointer; }
+  #view-tabs .tab:hover:not(.active, .disabled) { border-color: #ddd; background: #f4f4f4; }
+  #view-tabs .tab.active { color: #222; font-weight: 600; background: #fff; border-color: #bbb; border-top: 3px solid var(--kind-color); cursor: default; }
+  #view-tabs .tab.disabled { color: #999; cursor: default; }
   #view-img { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body data-title="${title}">
 <main id="overview">
 <h1>${title}</h1>
-<p class="note">Reference images from <code>screenshots/reference/</code> on the left, this run's screenshots from <code>screenshots/current/</code> on the right.
-Click an image to open it on its own in a new tab, labelled with its name. There, press T to switch between the reference and current image.</p>
+<p class="note">This run's screenshots from <code>screenshots/current/</code> on the left, reference images from <code>screenshots/reference/</code> on the right.</p>
+<p class="note"><strong>Click an image</strong> to open it on its own in a new tab, with Current and Reference tabs to switch between the two. T also switches.</p>
 ${rows}
 </main>
 <div id="view" hidden>
   <header>
-    <h1 id="view-label"></h1>
-    <button id="view-toggle" type="button"></button>
-    <a href="#">All screenshots</a>
+    <div class="title-row">
+      <h1 id="view-name"></h1>
+      <a href="#">All screenshots</a>
+    </div>
+    <nav id="view-tabs" role="tablist">
+      <a class="tab current" role="tab" data-kind="current">Current</a>
+      <a class="tab reference" role="tab" data-kind="reference">Reference</a>
+    </nav>
   </header>
-  <img id="view-img" alt="">
+  <div id="view-panel" role="tabpanel"><img id="view-img" alt=""></div>
 </div>
 <script type="application/json" id="files">${files}</script>
 <script>${pageScript}</script>
