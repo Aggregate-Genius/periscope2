@@ -43,6 +43,7 @@ They need R with the package's dependencies, and Node:
 - `npm run test:e2e`: run the Playwright tests.
   Playwright starts each test app itself.
 - `npm run screenshots`: save screenshots of the `layout_css` app to `tests/e2e/layout_css/screenshots/current/`, for comparison with the reference images in `screenshots/reference/`.
+  `current/compare.html` shows each pair side by side.
 
 CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.

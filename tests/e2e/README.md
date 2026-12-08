@@ -15,6 +15,23 @@ Each app folder holds only that app's own files under `program/`.
 
 The package JavaScript and CSS reach the apps exactly as they reach any generated app, so test apps must not include `www/` files.
 
+## Setup
+
+Running the apps by hand needs only R with the package's dependencies, including the suggested packages and `pkgload`.
+In R, from the package root:
+
+```r
+devtools::install_dev_deps()
+```
+
+The functional tests and the screenshots also need Node (version 20.11 or later; CI uses Node 24) and Playwright's Chromium.
+Once, in a terminal in the package root:
+
+```bash
+npm ci                            # again after package.json changes
+npx playwright install chromium
+```
+
 ## Running an app
 
 From the package root:
@@ -51,12 +68,10 @@ Each app has Playwright tests in `<app>/<app>.spec.mjs`.
 CI also runs them.
 For R-only changes, the testthat tests are enough.
 
-**How to run them,** from the package root:
+**How to run them,** from the package root, after the [setup](#setup):
 
 ```bash
-npm ci                            # once, and after package.json changes
-npx playwright install chromium   # once
-npm run test:e2e                  # about 1.5 minutes
+npm run test:e2e   # about 1.5 minutes
 ```
 
 **Reading the results:** the summary line is what counts.
@@ -84,9 +99,14 @@ npm run screenshots
 ```
 
 saves screenshots of `layout_css` at 1920×1080 to `layout_css/screenshots/current/` (not committed).
-Compare them with `layout_css/screenshots/reference/` by eye, or ask Claude to compare them.
+It empties that folder first, so only this run's screenshots are there.
+It then writes `layout_css/screenshots/current/compare.html`, which shows each reference image from `layout_css/screenshots/reference/` next to the new screenshot of the same name, labelled "Reference" and "Current".
+Open it in a browser and compare them by eye, or ask Claude to compare them.
+Click an image to open it on its own in a new tab, as wide as the window, with "Reference" or "Current" and the file name in the tab title and at the top of the page.
+There, press T to switch between the reference and current image in the same place, which makes small differences easier to see.
+A screenshot with no reference image, or a reference with no new screenshot, shows as missing.
 Fonts render differently on each operating system, so this is a review step and not a pass/fail test.
-When a change to the look is intended, copy the new screenshots into `reference/`.
+When a change to the look is intended, copy the new `.png` files from `current/` into `reference/` (not `compare.html`).
 
 ## Adding an app
 

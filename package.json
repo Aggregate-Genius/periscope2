@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test --grep-invert @screenshot",
-    "screenshots": "playwright test --grep @screenshot"
+    "screenshots": "node tests/e2e/screenshots.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"
