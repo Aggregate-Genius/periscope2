@@ -1,3 +1,13 @@
+# periscope2 0.5.0
+
+## New Features
+
+
+## Bug Fixes
+
+  
+-----
+
 # periscope2 0.4.1
 
 ## New Features

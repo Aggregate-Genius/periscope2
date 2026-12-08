@@ -14,3 +14,14 @@
 ^docs$
 ^Meta$
 ^cran-comments\.md$
+^\.claude$
+^AGENTS\.md$
+^CLAUDE\.md$
+^migration\.md$
+^tests/e2e$
+^package\.json$
+^package-lock\.json$
+^node_modules$
+^playwright\.config\.mjs$
+^test-results$
+^playwright-report$
