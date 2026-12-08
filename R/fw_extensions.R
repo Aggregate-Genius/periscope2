@@ -3,6 +3,11 @@
 # -- JavaScript and CSS, and the blocks their earlier       --
 # -- versions put in apps' custom.js and custom.css         --
 
+# The registry of extensions.
+# .extensions$registry is a list named by extension name, in registration order, with one entry per extension:
+# list(name, dependency, legacy_blocks), as register_extension() stores it.
+# Assigning to a name that is already in the list keeps its position,
+# so registering an extension again keeps its place in the load order.
 .extensions          <- new.env(parent = emptyenv())
 .extensions$registry <- list()
 
@@ -90,16 +95,33 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
 
 # Validation --------------------
 
+# TRUE when x is one string that is not NA and not empty or only white space
 .is_single_string <- function(x) {
     is.character(x) && length(x) == 1 && !is.na(x) && nzchar(trimws(x))
 }
 
+# Stops unless name is a single non-empty string
 .check_extension_name <- function(name) {
     if (!.is_single_string(name)) {
         stop("register_extension(): 'name' must be a single non-empty string", call. = FALSE)
     }
 }
 
+#' .check_extension_dependency
+#'   Check the dependency given to register_extension()
+#'
+#' Stops unless the dependency is NULL or one htmltools::htmlDependency() whose name is not "periscope2"
+#' and is not the dependency name of another registered extension, because htmltools keeps only one
+#' dependency per name.
+#' The extension's own earlier registration is skipped, so registering it again with the same dependency
+#' name is allowed.
+#'
+#' @param dependency - NULL or one htmltools::htmlDependency()
+#' @param name       - string, the name of the extension being registered
+#'
+#' @return NULL, invisibly
+#' @keywords internal
+#' @noRd
 .check_extension_dependency <- function(dependency, name) {
     if (is.null(dependency)) {
         return(invisible(NULL))
@@ -122,6 +144,19 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
     invisible(NULL)
 }
 
+#' .check_extension_legacy_blocks
+#'   Check the legacy blocks given to register_extension()
+#'
+#' Stops unless legacy_blocks is NULL or a non-empty list of entries, each a list with exactly the elements
+#' file ("js" or "css"), start and end (different non-empty strings), and no entry repeats another.
+#' A single entry that is not wrapped in list() is refused with a message that says how to wrap it.
+#' Entries are compared by a key that joins their fields with "\r", which cannot appear in a one-line marker.
+#'
+#' @param legacy_blocks - NULL or a list of list(file, start, end) entries
+#'
+#' @return NULL, invisibly
+#' @keywords internal
+#' @noRd
 .check_extension_legacy_blocks <- function(legacy_blocks) {
     if (is.null(legacy_blocks)) {
         return(invisible(NULL))
@@ -174,7 +209,20 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
     unname(Filter(Negate(is.null), deps))
 }
 
-# registered legacy blocks, one row per block, in registration order
+#' .extension_legacy_blocks
+#'   Registered legacy blocks
+#'
+#' Lists the blocks that registered extensions' earlier versions put in apps' custom.js and custom.css.
+#' It is for the 0.5.0 startup check, which finds old code in an app's custom.js and custom.css by its start
+#' and end markers and warns once in the R console, pointing to the upgrade guide (vignette
+#' "migrate_to_v0_5_0").
+#' The check is not written yet, so only the tests call this function.
+#'
+#' @return a data.frame with one row per block, extensions in registration order and each extension's blocks
+#'         in the order it gave them, and the character columns extension, file ("js" or "css"), start and end.
+#'         With no blocks registered it has zero rows and the same columns.
+#' @keywords internal
+#' @noRd
 .extension_legacy_blocks <- function() {
     rows <- lapply(.extensions$registry, function(entry) {
         lapply(entry$legacy_blocks, function(block) {
