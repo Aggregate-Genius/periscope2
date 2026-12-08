@@ -1,8 +1,7 @@
 /* periscope2 package JavaScript
  *
- * Loaded in every periscope2 app as an ES module, through the HTML dependency
- * from periscope2_dependency(). As a module it runs in strict mode, after the
- * page has been parsed, so after the app's own www/js/custom.js.
+ * Loaded in every periscope2 app as an ES module by periscope2_dependency(),
+ * so it runs after the app's www/js/custom.js.
  */
 
 // Control busy indicator div in the header
