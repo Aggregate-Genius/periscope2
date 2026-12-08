@@ -52,9 +52,9 @@ create_application_dashboard <- function() {
                                              dark       = NULL,
                                              help       = NULL,
                                              preloader  = shiny::isolate(.g_opts$loading_indicator)))),
-        # after the page, so the package CSS loads after the library CSS,
-        # then registered extensions, so their files load after periscope2's
+        # after the page, so the package CSS loads after the library CSS
         periscope2_dependency()),
+      # then registered extensions, so their files load after periscope2's
       .extension_dependencies())
 }
 
