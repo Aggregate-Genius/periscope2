@@ -12,6 +12,7 @@ workflows:
       - Build-for-r4_2_0
       - Build-for-rLATEST
       - Playwright-tests
+      - JavaScript-lint
 
 jobs:
 
@@ -167,3 +168,25 @@ jobs:
 
       - store_artifacts:
           path: test-results
+
+
+
+  # Lints the package JavaScript (inst/www/periscope2.js) with ESLint.
+  # Needs Node only: the official Node 24 image, the same Node version as the Playwright-tests job.
+  JavaScript-lint:
+    docker:
+      - image: node:24
+
+    steps:
+      - checkout
+
+      - run:
+          name: Install Node dependencies
+          command: |
+            node --version
+            npm --version
+            npm ci
+
+      - run:
+          name: Run ESLint
+          command: npm run lint

@@ -25,3 +25,5 @@
 ^playwright\.config\.mjs$
 ^test-results$
 ^playwright-report$
+^eslint\.config\.mjs$
+^\.prettierrc\.json$

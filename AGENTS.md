@@ -52,9 +52,18 @@ They need R with the package's dependencies, and Node:
   for comparison with the reference images in `screenshots/reference/`.
   `current/compare.html` shows each pair side by side.
 
+Linting and formatting the package JavaScript and CSS (`inst/www/periscope2.js` and `inst/www/periscope2.css`),
+from the package root in a shell, after `npm ci`:
+
+- `npm run lint`: check `periscope2.js` with ESLint (`eslint.config.mjs`).
+- `npm run format`: reformat both files with Prettier (`.prettierrc.json`).
+  Run it before committing a change to either file.
+- `npm run format:check`: report the files Prettier would change, without changing them.
+
 CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.
 The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and Chromium.
+The `JavaScript-lint` job runs `npm run lint` with Node.
 
 ## R code standards
 
