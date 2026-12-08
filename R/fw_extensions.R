@@ -233,8 +233,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
             data.frame(extension = entry$name,
                        file      = block$file,
                        start     = block$start,
-                       end       = block$end,
-                       stringsAsFactors = FALSE)
+                       end       = block$end)
         })
     })
     rows <- unlist(rows, recursive = FALSE)
@@ -242,8 +241,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
         return(data.frame(extension = character(0),
                           file      = character(0),
                           start     = character(0),
-                          end       = character(0),
-                          stringsAsFactors = FALSE))
+                          end       = character(0)))
     }
     result <- do.call(rbind, unname(rows))
     rownames(result) <- NULL

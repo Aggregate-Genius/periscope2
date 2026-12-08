@@ -220,8 +220,7 @@ test_that("extension legacy blocks - one row per block, in registration order", 
                                     start     = c("start of ext1 variables", "start of ext1 sidebar",
                                                   "start of ext1 buttons", "start of ext3"),
                                     end       = c("end of ext1 variables", "end of ext1 sidebar",
-                                                  "end of ext1 buttons", "end of ext3"),
-                                    stringsAsFactors = FALSE))
+                                                  "end of ext1 buttons", "end of ext3")))
     })
 })
 
