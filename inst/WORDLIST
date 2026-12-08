@@ -30,9 +30,11 @@ bg
 bodyAlert
 brushOpts
 bs
+canvasXpress
 clickOpts
 codecov
 coene
+colourpicker
 contentHeight
 css
 csv
@@ -51,6 +53,7 @@ downloadableTables
 downloaddatafxns
 downloadfxns
 downloadtypes
+dplyr
 dropdown
 filenameroot
 filesystem
@@ -100,6 +103,7 @@ selectize
 shinyBS
 shinyServer
 shinydashboard
+shinyjs
 singleSelect
 ss
 submenu
