@@ -211,7 +211,7 @@ test_that("extension legacy blocks - one row per block, in registration order", 
         empty <- .extension_legacy_blocks()
         expect_s3_class(empty, "data.frame")
         expect_named(empty, c("extension", "file", "start", "end"))
-        expect_equal(nrow(empty), 0)
+        expect_equal(NROW(empty), 0)
 
         # several blocks in both files, inside or outside the periscope2 section
         register_extension("ext1",
@@ -251,7 +251,7 @@ test_that(".reset_extensions - empties the registry", {
         .reset_extensions()
         expect_length(.g_extensions$registry, 0)
         expect_identical(.extension_dependencies(), list())
-        expect_equal(nrow(.extension_legacy_blocks()), 0)
+        expect_equal(NROW(.extension_legacy_blocks()), 0)
     })
 })
 

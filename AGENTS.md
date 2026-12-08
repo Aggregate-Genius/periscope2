@@ -60,6 +60,7 @@ The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and
 
 - Indent with 4 spaces.
   Align `=` and `<-` in consecutive lines and argument lists, as the existing code does.
+- Use `NROW()` and `NCOL()`, not `nrow()` and `ncol()`, in package code and tests.
 - Inside `R/`, call functions from other packages with `pkg::fun()`.
   Do not add `library()` or `@import` for single functions.
 - Packages in `Suggests` are optional.
