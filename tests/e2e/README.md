@@ -3,19 +3,23 @@
 Small apps for end-to-end (e2e) tests: each shows one part of the package JavaScript and CSS.
 They are the reference for how each feature should behave, for checking by hand and for the functional tests.
 
-Each app folder holds only that app's own files under `program/`.
+Each app folder holds only that app's own files: its `program/` files and, when it needs them,
+its own `www/css/custom.css` and `www/js/custom.js`.
 `launcher.R` builds a complete app each time:
 
 1. loads the package source with `pkgload::load_all()`, so no reinstall is needed
 2. creates a blank app with `create_application()` in a new temp folder,
    with a left or right sidebar when the test app has `ui_left_sidebar.R` or `ui_right_sidebar.R`
 3. copies the test app's `program/` files over the generated ones
-4. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`.
+4. copies the test app's `www/css/custom.css` and `www/js/custom.js`, when it has them, over the generated stubs
+5. sets the header title to the first line of the app's `title.txt`, or to the app name when there is no `title.txt`.
    An app that has its own `program/ui_header.R` keeps the title set there
-5. runs the app
+6. runs the app
 
 The package JavaScript and CSS reach the apps exactly as they reach any generated app,
-so test apps must not include `www/` files.
+so test apps' `www/` files hold only app code.
+`www/css/custom.css` and `www/js/custom.js` are the only `www/` files a test app can have:
+the launcher stops with an error on any other.
 
 ## Setup
 
@@ -62,6 +66,7 @@ Each app shows its instructions on the page.
 | `alerts` | `createPSAlert()`: each status, with and without a title, closable and not, `width`, `selector` in place of `id`, a duplicate alert, an unknown status, and the value the server receives when each alert is shown and closed |
 | `react_table_tooltips` | Download button tooltips on `downloadableReactTable`: a table on page load, one with a single download type, one added after page load, and one added after page load where the app calls `initializeReactTableTooltips()` |
 | `layout_css` | The page parts the package CSS styles: header, both sidebars, the app info dialog, download buttons, the table and plot modules, a shiny table and the app reset button. Fixed data and no announcement banner, so it looks the same on every run |
+| `load_order` | The load order of periscope2's files, a test extension's files registered with `register_extension()`, and the app's own `www/css/custom.css` and `www/js/custom.js`: their order in `<head>`, which CSS rule wins, the order the scripts run in, and no console errors |
 
 ## Functional tests
 
@@ -115,6 +120,8 @@ Click an image to open it on its own in a new tab, as wide as the window, under 
 with the kind and file name in the browser tab title.
 Switch between the two tabs, or press T, to see the current and reference image in the same place,
 which makes small differences easier to see.
+Previous and Next, or the left and right arrow keys, go to the next screenshot without going back to the overview,
+staying on the same tab unless that image is missing.
 A screenshot with no reference image, or a reference with no new screenshot, shows as missing.
 Fonts render differently on each operating system, so this is a review step and not a pass/fail test.
 When a change to the look is intended, copy the new `.png` files from `current/` into `reference/` (not `compare.html`).
@@ -124,6 +131,8 @@ When a change to the look is intended, copy the new `.png` files from `current/`
 Create `tests/e2e/<name>/program/` with only the files that differ from the blank template,
 usually `ui_body.R` and `server_local.R`,
 and a one-line `tests/e2e/<name>/title.txt` with the app's header title.
+An app that needs its own JavaScript or CSS puts it in `tests/e2e/<name>/www/js/custom.js`
+or `tests/e2e/<name>/www/css/custom.css`, which replace the generated stubs.
 Start each file with a comment naming the app, put the steps to check on the page,
 and use fixed data so the app looks the same on every run.
 Add the app and a free port to `apps.mjs`, and its tests in `<name>/<name>.spec.mjs`.

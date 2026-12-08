@@ -36,7 +36,8 @@ All three are released together in 0.5.0.
   The deprecated `initializeReactTableTooltips()` global is the only exception, until 0.6.0.
 - Package CSS loads before the app's CSS, so apps can override it.
 - Extension packages register their own JavaScript and CSS with `register_extension()`.
-  These load after periscope2's files and before the app's.
+  Their CSS loads after periscope2's CSS and before the app's `custom.css`.
+  Their JavaScript, as a module, runs after periscope2's JavaScript.
   Nothing in periscope2 names a particular extension.
 - `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0 and is removed in 0.6.0.
   Until the tooltip fix lands (see Tests and modernization), it keeps running the current setup.
@@ -204,3 +205,30 @@ Decisions made during the work, newest last.
 - Load order confirmed: `periscope2.js` loads as an ES module, after the app's `custom.js`, as proposed.
 - The startup check uses markers only, with no known-versions table.
   Extensions register markers, not the texts of their old sections.
+- The inline `<style>` tag that now loads between `periscope2.css` and the app's `custom.css`
+  is `.shinyjs-hide { display: none !important; }`, added by `shinyjs::useShinyjs()`, which `add_ui_body()` calls.
+  `periscope2.css` has no rule for `.shinyjs-hide`, and the rule's `!important` wins whatever the order,
+  so loading the package CSS before it changes nothing.
+- Apps created before 0.5.0 work unchanged until they are upgraded, with both copies of the package code running.
+  Checked by running the `tests/e2e/` apps and the sample app with the pre-0.5.0 `custom.js` and `custom.css`:
+  the Playwright tests give the same results as with the new stubs, the console shows no errors,
+  and the `layout_css` screenshots match.
+- The blank template's CSS had the application header rules (`.app_header_container` and `a#app_info`) twice,
+  with conflicting values.
+  `periscope2.css` keeps the second copy, which is the one that applied, and the one the sample app template had,
+  so the header looks the same.
+- An extension's JavaScript runs after `periscope2.js` only if it is also a module:
+  a classic script runs as soon as it is parsed, before the module, even when its tag comes later.
+  The `register_extension()` documentation says to give the extension's script `type = "module"`.
+- `register_extension()` refuses the dependency name `periscope2`, and a name another registered extension already uses,
+  because htmltools keeps only one dependency per name.
+- `register_extension()`'s argument for the markers of old blocks is named `legacy_blocks`,
+  so the name says it is only for migrating older apps.
+  Each entry is one marked block (`file`, `start`, `end`), and an extension can register any number of them.
+- The `tests/e2e/` apps can have their own `www/css/custom.css` and `www/js/custom.js`, holding only app code.
+  The launcher copies them over the generated stubs and stops on any other file in a test app's `www/`.
+  The `load_order` app uses this to check the load order of periscope2's, an extension's and the app's files.
+- The `load_order` app does not use `initializeReactTableTooltips()` to tell whether `periscope2.js` has run,
+  because the function is removed in 0.6.0.
+  The app's `custom.js` and the extension's `ext.js` record `document.readyState` when they run,
+  and one Playwright test adds a line to the served `periscope2.js` with `page.route()` to record when it runs.

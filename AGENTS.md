@@ -12,11 +12,13 @@ and `create_application()`, which generates a new app from the templates in `ins
   Modules are one file per module (`downloadableReactTable.R`, `appReset.R`, ...).
   App generation is in `generate_template.R` and `convert_template.R`.
   UI helpers, including `createPSAlert()` and the header busy indicator, are in `ui_helpers.R`.
+  `register_extension()` is in `fw_extensions.R`.
+- `inst/www/`: `periscope2.js` and `periscope2.css`, the package JavaScript and CSS that every app loads.
 - `inst/fw_templ/`: templates copied into generated apps.
   - `p_blank/`: files for an empty app.
   - `p_example/`: files for the sample app (`create_application(sample_app = TRUE)`),
-    including its own `custom.js` and `custom.css`.
-  - `www/`: `custom.js`, `custom.css`, images and the theme file for an empty app.
+    including its `custom.js` and `custom.css` with the sample app's own code.
+  - `www/`: the `custom.js` and `custom.css` stubs, images and the theme file for an empty app.
 - `tests/e2e/`: small apps for end-to-end tests, one per part of the package JavaScript and CSS,
   run with `Rscript tests/e2e/launcher.R <app> [port]`.
   They are the reference for how each feature should behave.
@@ -58,6 +60,7 @@ The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and
 
 - Indent with 4 spaces.
   Align `=` and `<-` in consecutive lines and argument lists, as the existing code does.
+- Use `NROW()` and `NCOL()`, not `nrow()` and `ncol()`, in package code and tests.
 - Inside `R/`, call functions from other packages with `pkg::fun()`.
   Do not add `library()` or `@import` for single functions.
 - Packages in `Suggests` are optional.
@@ -93,33 +96,54 @@ The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and
 
 ### Current state
 
-The package's JavaScript and CSS are copied into each generated app's `www/js/custom.js` and `www/css/custom.css`,
-inside a marked "periscope2" section, with the app's own code below it.
-The same package code is in `inst/fw_templ/www/` and `inst/fw_templ/p_example/`.
-A change to one must be made in both.
+The package JavaScript and CSS are in `inst/www/periscope2.js` and `inst/www/periscope2.css`.
+`periscope2_dependency()` in `R/fw_helpers_internal.R` wraps them in one `htmltools::htmlDependency`,
+and `create_application_dashboard()` attaches it,
+followed by the dependencies that extensions register with `register_extension()`.
+Nothing in periscope2 names a particular extension.
+In the page they come after the libraries' files (bs4Dash, AdminLTE and others)
+and before the app's `www/css/custom.css` and `www/js/custom.js`.
+The fresh theme's `<style>`, built from `periscope_style.yaml`, comes after all of them.
+
+`periscope2.js` loads as an ES module, so it runs after the page is parsed:
+after the app's `custom.js`, which is a classic script, and before `$(document).ready`.
+An extension's JavaScript runs after `periscope2.js` only if it is also a module.
+`periscope2.js` exposes nothing globally except `initializeReactTableTooltips()`.
+Do not add globals or a `window.periscope2` object without a decision to make something public.
+
+Package code never goes in the app templates.
+Generated apps' `custom.js` and `custom.css` hold only app code: comment-only stubs for an empty app,
+and the sample app's own code (the loading overlay timeout, and the link and button colours) for the sample app.
+Apps created before 0.5.0 still have the old package code in their own `custom.js` and `custom.css`,
+so both copies run until the old code is removed.
 
 The package JavaScript provides:
 
 - the header busy indicator (`div.periscope-busy-ind`), shown when Shiny has been busy for 250ms
 - `initializeReactTableTooltips()`, the tooltips on `downloadableReactTable` download buttons.
-  It runs once on page load, so tables added later get no Bootstrap tooltips unless the app calls it again
+  It runs once on page load, so tables added later get no Bootstrap tooltips unless the app calls it again.
+  It stays global for the apps that call it
 - the `pcreate-alert` custom message handler used by `createPSAlert()`
+
+Rules for package code:
+
+- Never call a Bootstrap-dependent jQuery plugin (such as `.tooltip()` or `.alert()`)
+  at the top level of `periscope2.js`.
+  Wait for `$(document).ready(...)`, or `shiny:connected` when the code also needs the server connection.
+  Plain jQuery calls and event bindings such as `$(document).on(...)` don't need Bootstrap,
+  and are fine at the top level.
+- Never rely on cascade order to override a fresh theme or AdminLTE rule.
+  The fresh theme's `<style>` loads after `periscope2.css`.
+  Use a more specific selector, or `!important` when that isn't practical.
 
 ### Target for 0.5.0
 
 Work is underway to change this.
 Do not apply these targets to code that has not been migrated yet unless the task asks for it.
 
-- Package code moves to `inst/www/periscope2.js` and `inst/www/periscope2.css`,
-  loaded automatically through an `htmltools::htmlDependency`.
-  Generated apps' `custom.js` and `custom.css` hold only app code.
-- `periscope2.js` is an ES module and exposes nothing globally.
-  Do not add globals or a `window.periscope2` object without a decision to make something public.
 - Download button tooltips are set up automatically, including for tables added after the page loads.
   `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0
   that only logs a warning that it is no longer needed, and is removed in 0.6.0.
-- Extension packages that build on periscope2 register their own files with `register_extension()`.
-  Nothing in periscope2 names a particular extension.
 
 JavaScript standards:
 

@@ -1,6 +1,7 @@
 # Launcher for the end-to-end test apps in tests/e2e/
 #
-# Each test app folder holds only that app's own files under program/.
+# Each test app folder holds only that app's own files: its program/ files and,
+# when it needs them, its own www/css/custom.css and www/js/custom.js.
 # This script builds a complete app from the current package templates and
 # the package source, so the apps always use the package code as it is now:
 #
@@ -9,12 +10,15 @@
 #      (with a left or right sidebar when the test app has ui_left_sidebar.R
 #      or ui_right_sidebar.R)
 #   3. copies the test app's program/ files over the generated ones
-#   4. sets the header title in program/ui_header.R to the first line of the
+#   4. copies the test app's www/css/custom.css and www/js/custom.js, when it
+#      has them, over the generated stubs
+#   5. sets the header title in program/ui_header.R to the first line of the
 #      test app's title.txt, or to the app name when there is no title.txt
-#   5. runs the app
+#   6. runs the app
 #
-# Test apps must not include www/ files: the package JavaScript and CSS
-# reach the app the same way they reach any generated app.
+# A test app's www/ files hold only app code: the package JavaScript and CSS
+# reach the app the same way they reach any generated app. Any other file in
+# a test app's www/ folder is an error.
 #
 # Usage, from the package root:
 #   Rscript tests/e2e/launcher.R <app> [port]
@@ -57,7 +61,7 @@ test_app_title <- function(app_dir) {
 #' @param header_file path to the generated app's program/ui_header.R
 #' @param title       header title to set
 #'
-#' @return nothing useful. Called for its effect on header_file
+#' @return NULL, invisibly
 set_test_app_title <- function(header_file, title) {
     placeholder <- "\"Set using add_ui_header() in program/ui_header.R\""
     lines       <- readLines(header_file, warn = FALSE)
@@ -71,6 +75,33 @@ set_test_app_title <- function(header_file, title) {
 
     lines[found] <- sub(placeholder, deparse(title), lines[found], fixed = TRUE)
     writeLines(lines, header_file)
+    invisible(NULL)
+}
+
+#' copy_test_app_www
+#'   Copies a test app's www/css/custom.css and www/js/custom.js, when it has
+#'   them, over the generated app's stubs. Stops when the test app's www/ folder
+#'   holds any other file, so it is not silently left out
+#'
+#' @param app_dir    path to the test app folder, the one that holds program/
+#' @param target_dir path to the generated app folder
+#'
+#' @return NULL, invisibly
+copy_test_app_www <- function(app_dir, target_dir) {
+    www_dir <- file.path(app_dir, "www")
+    allowed <- c("css/custom.css", "js/custom.js")
+    found   <- list.files(www_dir, recursive = TRUE, all.files = TRUE)
+    other   <- setdiff(found, allowed)
+
+    if (length(other) > 0) {
+        stop("Test app www/ folders may hold only ", paste(allowed, collapse = " and "),
+             ". Found in ", www_dir, ": ", paste(other, collapse = ", "), call. = FALSE)
+    }
+
+    for (file in found) {
+        file.copy(from = file.path(www_dir, file), to = file.path(target_dir, "www", file), overwrite = TRUE)
+    }
+    invisible(NULL)
 }
 
 #' run_test_app
@@ -122,6 +153,8 @@ run_test_app <- function(app            = NULL,
         dir.create(dirname(target), recursive = TRUE, showWarnings = FALSE)
         file.copy(from = file.path(program_dir, file), to = target, overwrite = TRUE)
     }
+
+    copy_test_app_www(file.path(apps_dir, app), app_dir)
 
     if (!("ui_header.R" %in% app_files)) {
         set_test_app_title(file.path(app_dir, "program", "ui_header.R"),
