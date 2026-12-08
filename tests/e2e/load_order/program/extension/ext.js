@@ -7,7 +7,7 @@ window.loadOrderLog.push({ name: 'ext.js', readyState: document.readyState });
 
 // Fill in the Observed column of the table on the page, for checking by hand
 const describe = (entry) =>
-    `${entry.name}, ${entry.readyState === 'loading' ? 'while the page was still loading' : 'after the page had loaded'}`;
+    `${entry.name}, ${entry.readyState === 'loading' ? 'while the page was still loading' : 'after the page had been parsed'}`;
 const observedCells = document.querySelectorAll('#js_order td.observed');
 window.loadOrderLog.forEach((entry, index) => {
     if (observedCells[index]) {

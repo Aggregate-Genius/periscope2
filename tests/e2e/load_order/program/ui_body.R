@@ -49,7 +49,7 @@ add_ui_body(list(
             "<tr><td>1st</td><td class=\"observed\">nothing recorded</td>",
             "<td>custom.js, while the page was still loading</td></tr>",
             "<tr><td>2nd</td><td class=\"observed\">nothing recorded</td>",
-            "<td>ext.js, after the page had loaded</td></tr>",
+            "<td>ext.js, after the page had been parsed</td></tr>",
             "</tbody></table>",
             "<p>periscope2.js runs between them. It records nothing, so it is not in the table: the automated test",
             "checks it.</p>",

@@ -53,7 +53,7 @@ test.describe('load order', () => {
         await expect(probe).toHaveCSS('padding-top', '30px');
     });
 
-    test('app custom.js runs while the page loads, and the extension after the page is read', async ({ page }) => {
+    test('app custom.js runs while the page loads, and the extension after the page is parsed', async ({ page }) => {
         await openApp(page, 'load_order');
 
         expect(await page.evaluate(() => window.loadOrderLog)).toEqual([
@@ -62,7 +62,7 @@ test.describe('load order', () => {
         ]);
         await expect(page.locator('#js_order td.observed')).toHaveText([
             'custom.js, while the page was still loading',
-            'ext.js, after the page had loaded',
+            'ext.js, after the page had been parsed',
         ]);
     });
 
