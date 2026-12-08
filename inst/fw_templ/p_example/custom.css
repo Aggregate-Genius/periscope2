@@ -3,8 +3,8 @@
    override them. For theme colors, use www/periscope_style.yaml. */
 
 /* Links styling */
-/* If we want to use the custom peach (sidebar) or purple (body) link colors we
-   need add the class "text-link" to a UI element containing the link */
+/* Make links blue, except navigation links (.nav-link) such as the sidebar
+   menu items. */
 a:not(.nav-link) {
     color: #007bff!important;
 }
