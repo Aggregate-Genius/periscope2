@@ -61,7 +61,7 @@ test_app_title <- function(app_dir) {
 #' @param header_file path to the generated app's program/ui_header.R
 #' @param title       header title to set
 #'
-#' @return nothing useful. Called for its effect on header_file
+#' @return NULL, invisibly
 set_test_app_title <- function(header_file, title) {
     placeholder <- "\"Set using add_ui_header() in program/ui_header.R\""
     lines       <- readLines(header_file, warn = FALSE)
@@ -75,6 +75,7 @@ set_test_app_title <- function(header_file, title) {
 
     lines[found] <- sub(placeholder, deparse(title), lines[found], fixed = TRUE)
     writeLines(lines, header_file)
+    invisible(NULL)
 }
 
 #' copy_test_app_www
@@ -85,7 +86,7 @@ set_test_app_title <- function(header_file, title) {
 #' @param app_dir    path to the test app folder, the one that holds program/
 #' @param target_dir path to the generated app folder
 #'
-#' @return nothing useful. Called for its effect on target_dir
+#' @return NULL, invisibly
 copy_test_app_www <- function(app_dir, target_dir) {
     www_dir <- file.path(app_dir, "www")
     allowed <- c("css/custom.css", "js/custom.js")
@@ -100,6 +101,7 @@ copy_test_app_www <- function(app_dir, target_dir) {
     for (file in found) {
         file.copy(from = file.path(www_dir, file), to = file.path(target_dir, "www", file), overwrite = TRUE)
     }
+    invisible(NULL)
 }
 
 #' run_test_app
