@@ -3,7 +3,9 @@
 // The @screenshot tests save screenshots to screenshots/current/ for comparison with
 // the reference images in screenshots/reference/. They don't fail on differences:
 // the comparison is a local review step, because fonts render differently on each OS.
-// Run them with `npm run screenshots`. `npm run test:e2e` skips them.
+// Run them with `npm run screenshots` (tests/e2e/screenshots.mjs), which empties
+// screenshots/current/ first and writes screenshots/current/compare.html afterwards.
+// `npm run test:e2e` skips them.
 
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
