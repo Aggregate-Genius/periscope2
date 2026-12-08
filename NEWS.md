@@ -3,7 +3,7 @@
 ## New Features
 
 * New `register_extension()` for packages that build on periscope2:
-  * An extension registers its own JavaScript and CSS, which every periscope2 app then loads.
+  * An extension registers its own JavaScript and CSS, which periscope2 then adds to every app that loads the extension.
   * Its CSS comes after periscope2's CSS and before the app's `custom.css`, so app styles still override it.
   * When its JavaScript is an ES module (`type = "module"`), it runs after periscope2's JavaScript.
   * It can also register the start and end markers of the blocks its earlier versions put in apps' `custom.js` and `custom.css`.

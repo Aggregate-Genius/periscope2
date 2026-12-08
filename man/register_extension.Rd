@@ -25,7 +25,7 @@ periscope2 section.}
 The registration, invisibly: a list with \code{name}, \code{dependency} and \code{legacy_blocks}.
 }
 \description{
-Registers a package that builds on periscope2, so that every periscope2 app loads the extension's own
+Registers a package that builds on periscope2, so that apps that load the extension also load its own
 JavaScript and CSS, and so that apps still holding code from the extension's earlier versions can be found.
 }
 \details{
