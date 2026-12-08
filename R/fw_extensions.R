@@ -97,7 +97,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
 
 # TRUE when x is one string that is not NA and not empty or only white space
 .is_single_string <- function(x) {
-    is.character(x) && length(x) == 1 && !is.na(x) && nzchar(trimws(x))
+    is.character(x) && (length(x) == 1) && !is.na(x) && nzchar(trimws(x))
 }
 
 # Stops unless name is a single non-empty string
@@ -178,11 +178,11 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
         entry <- legacy_blocks[[i]]
         where <- paste0("register_extension(): 'legacy_blocks' entry ", i)
         if (!is.list(entry) || is.null(names(entry)) ||
-            !setequal(names(entry), c("file", "start", "end")) || length(entry) != 3) {
+            !setequal(names(entry), c("file", "start", "end")) || (length(entry) != 3)) {
             stop(where, " must be a list with exactly the elements 'file', 'start' and 'end'", call. = FALSE)
         }
-        if (!is.character(entry$file) || length(entry$file) != 1 || is.na(entry$file) ||
-            !entry$file %in% c("js", "css")) {
+        if (!is.character(entry$file) || (length(entry$file) != 1) || is.na(entry$file) ||
+            !(entry$file %in% c("js", "css"))) {
             stop(where, ": 'file' must be \"js\" or \"css\"", call. = FALSE)
         }
         if (!.is_single_string(entry$start) || !.is_single_string(entry$end)) {
