@@ -86,7 +86,7 @@ The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and
   The rendered page doesn't change, because Markdown joins the lines of a paragraph.
   Table rows can't be broken, so they may be longer.
 - In a list item, indent the following lines to line up with the item's text.
-- Do not reflow `README.md`, `NEWS.md` or the vignettes.
+- Do not reflow `README.md`, `NEWS.md` or the vignettes unless specifically requested to do so.
   They keep one line per paragraph.
 
 ## JavaScript and CSS
