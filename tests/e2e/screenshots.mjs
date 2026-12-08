@@ -4,7 +4,8 @@
 // For each test app with a screenshots/ folder, it empties screenshots/current/ first,
 // so no screenshot from an earlier run is left there, and afterwards writes
 // screenshots/current/compare.html, which shows each current and reference image side by side
-// and opens each on its own in a new tab, under Current and Reference tabs.
+// and opens each on its own in a new tab, under Current and Reference tabs,
+// with Previous and Next links to step through the screenshots.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -30,10 +31,30 @@ const kinds = {
 // Links in the overview open the same page with #<kind>/<file> in a new tab. With a hash,
 // the page shows only that image, as wide as the window, under Current and Reference tabs,
 // with the kind and file name in the tab title. T switches to the other tab.
+// Previous and Next, or the left and right arrow keys, go to the neighbouring screenshot
+// in the overview's order, keeping the same tab when that image exists.
 const pageScript = `
 const files = JSON.parse(document.getElementById('files').textContent);
 const kinds = ${JSON.stringify(kinds)};
 const other = { reference: 'current', current: 'reference' };
+const names = [...new Set([...files.current, ...files.reference])].sort();
+
+function imageHash(kind, file) {
+    const shownKind = files[kind].includes(file) ? kind : other[kind];
+    return \`#\${shownKind}/\${encodeURIComponent(file)}\`;
+}
+
+function setStep(id, kind, file) {
+    const link = document.getElementById(id);
+    link.classList.toggle('disabled', !file);
+    if (file) {
+        link.href = imageHash(kind, file);
+        link.title = file;
+    } else {
+        link.removeAttribute('href');
+        link.removeAttribute('title');
+    }
+}
 
 function showImage() {
     const [kind, ...rest] = location.hash.slice(1).split('/');
@@ -51,6 +72,10 @@ function showImage() {
     overview.hidden = true;
     view.hidden = false;
     document.getElementById('view-name').textContent = file;
+    const index = names.indexOf(file);
+    document.getElementById('view-position').textContent = \`\${index + 1} of \${names.length}\`;
+    setStep('view-prev', kind, names[index - 1]);
+    setStep('view-next', kind, names[index + 1]);
     for (const tab of document.querySelectorAll('#view-tabs .tab')) {
         const tabKind = tab.dataset.kind;
         const present = files[tabKind].includes(file);
@@ -72,20 +97,33 @@ function showImage() {
     img.alt = label;
 }
 
-// Switching tabs replaces the history entry, so Back leaves the image rather than going through every switch.
-document.getElementById('view-tabs').addEventListener('click', (event) => {
-    const tab = event.target.closest('.tab');
-    event.preventDefault();
-    if (tab?.hasAttribute('href')) {
-        location.replace(tab.getAttribute('href'));
-    }
-});
+// Switching tabs and stepping to another screenshot replace the history entry,
+// so Back leaves the image rather than going through every switch.
+for (const id of ['view-tabs', 'view-steps']) {
+    document.getElementById(id).addEventListener('click', (event) => {
+        const link = event.target.closest('a');
+        if (!link) {
+            return;
+        }
+        event.preventDefault();
+        if (link.hasAttribute('href')) {
+            location.replace(link.getAttribute('href'));
+        }
+    });
+}
+const keyLinks = { arrowleft: '#view-prev', arrowright: '#view-next' };
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== 't' || document.getElementById('view').hidden) {
+    if (document.getElementById('view').hidden || event.altKey || event.ctrlKey || event.metaKey) {
         return;
     }
-    const kind = location.hash.slice(1).split('/')[0];
-    document.querySelector(\`#view-tabs .tab[data-kind="\${other[kind]}"]\`)?.click();
+    const key = event.key.toLowerCase();
+    if (key === 't') {
+        const kind = location.hash.slice(1).split('/')[0];
+        document.querySelector(\`#view-tabs .tab[data-kind="\${other[kind]}"]\`)?.click();
+    } else if (keyLinks[key]) {
+        event.preventDefault();
+        document.querySelector(keyLinks[key]).click();
+    }
 });
 window.addEventListener('hashchange', showImage);
 showImage();
@@ -139,7 +177,12 @@ function comparePage(app, referenceFiles, currentFiles) {
   #view header { position: sticky; top: 0; z-index: 1; background: #fff; padding: 0.6rem 1rem 0; border-bottom: 1px solid #bbb; }
   #view .title-row { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
   #view-name { font-size: 1.2rem; font-weight: 600; margin: 0; font-family: ui-monospace, monospace; }
-  #view .title-row a { margin-left: auto; }
+  #view-steps { margin-left: auto; display: flex; align-items: baseline; gap: 0.75rem; }
+  #view-steps a { color: #1f5fa8; text-decoration: none; cursor: pointer; }
+  #view-steps a:hover:not(.disabled) { text-decoration: underline; }
+  #view-steps a.disabled { color: #999; cursor: default; }
+  #view-position { color: #555; font-variant-numeric: tabular-nums; }
+  #view .title-row > a { margin-left: 1.5rem; }
   #view-tabs { display: flex; gap: 0.25rem; margin-bottom: -1px; }
   #view-tabs .tab { padding: 0.4rem 1.2rem; border: 1px solid transparent; border-bottom: none; border-radius: 0.3rem 0.3rem 0 0; color: #1f5fa8; text-decoration: none; cursor: pointer; }
   #view-tabs .tab:hover:not(.active, .disabled) { border-color: #ddd; background: #f4f4f4; }
@@ -152,13 +195,18 @@ function comparePage(app, referenceFiles, currentFiles) {
 <main id="overview">
 <h1>${title}</h1>
 <p class="note">This run's screenshots from <code>screenshots/current/</code> on the left, reference images from <code>screenshots/reference/</code> on the right.</p>
-<p class="note"><strong>Click an image</strong> to open it on its own in a new tab, with Current and Reference tabs to switch between the two. T also switches.</p>
+<p class="note"><strong>Click an image</strong> to open it on its own in a new tab, with Current and Reference tabs to switch between the two. T also switches. Previous and Next, or the left and right arrow keys, go to the other screenshots.</p>
 ${rows}
 </main>
 <div id="view" hidden>
   <header>
     <div class="title-row">
       <h1 id="view-name"></h1>
+      <nav id="view-steps" aria-label="Other screenshots">
+        <a id="view-prev">&lsaquo; Previous</a>
+        <span id="view-position"></span>
+        <a id="view-next">Next &rsaquo;</a>
+      </nav>
       <a href="#">All screenshots</a>
     </div>
     <nav id="view-tabs" role="tablist">

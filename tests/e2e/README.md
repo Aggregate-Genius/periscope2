@@ -120,6 +120,8 @@ Click an image to open it on its own in a new tab, as wide as the window, under 
 with the kind and file name in the browser tab title.
 Switch between the two tabs, or press T, to see the current and reference image in the same place,
 which makes small differences easier to see.
+Previous and Next, or the left and right arrow keys, go to the next screenshot without going back to the overview,
+staying on the same tab unless that image is missing.
 A screenshot with no reference image, or a reference with no new screenshot, shows as missing.
 Fonts render differently on each operating system, so this is a review step and not a pass/fail test.
 When a change to the look is intended, copy the new `.png` files from `current/` into `reference/` (not `compare.html`).
