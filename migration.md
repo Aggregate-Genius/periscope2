@@ -9,7 +9,8 @@ Remove this file when the work is finished.
 1. **Restructure:** move the package JavaScript and CSS out of generated apps' `custom.js` and `custom.css`
    into package files loaded automatically.
 2. **Migration support:** a startup check and an upgrade guide for existing apps.
-3. **Tests and modernization:** add JavaScript tests, then modernize the JavaScript to ES2022.
+3. **Tests and modernization:** add JavaScript tooling, fix the known bugs, add JavaScript unit tests,
+   then modernize the JavaScript to ES2022.
 
 All three are released together in 0.5.0.
 
@@ -21,7 +22,12 @@ All three are released together in 0.5.0.
   Both read AGENTS.md (Claude Code through CLAUDE.md), so no other tool-specific setup goes in the repo.
 - This file is committed on the work branches so the team and their agents share it.
   It is excluded from the R package build and deleted before 0.5.0 is released.
-- Each step is its own pull request into `can-dev`.
+- Each step is its own pull request into `can-dev-modernization`.
+- Tests and modernization are done in this order:
+  1. tooling (ESLint, Prettier and the linter's CircleCI job)
+  2. the bug fixes, each its own task and pull request (see Bugs to fix)
+  3. the JavaScript unit tests and their CircleCI job
+  4. modernization of the code the bug fixes have not already changed
 - The `tests/e2e/` test apps and a Playwright baseline on the current JavaScript come first, before the restructure,
   so they can show the restructure did not change behavior.
 
@@ -73,10 +79,13 @@ All three are released together in 0.5.0.
   Behavior being changed or fixed is tested against the new behavior.
 - Tests replace only the surroundings (the Shiny object, timers)
   and run the package code with real jQuery and Bootstrap.
-- Bugs found while writing tests are fixed separately (see Bugs to fix).
+- Bugs are fixed in their own pull requests, before the unit tests (see Bugs to fix).
+  The unit tests then test the fixed behavior, so none of them needs an expected-failure marker.
+- The unit tests come before modernization,
+  so the syntax changes are checked against tests written for the code as it was.
 - Modernize in small steps, re-running the tests after each.
   jQuery stays.
-- The busy indicator's polling is replaced with Shiny's busy and idle events.
+- The busy indicator's polling is replaced with Shiny's busy and idle events, in the busy indicator's bug fix.
 - Download button tooltips are set up once on the page body with Bootstrap's `selector` option,
   so tables added after the page loads (for example through `renderUI`) get tooltips without any app code.
   This also fixes react tables with a single download type getting no tooltip.
@@ -87,7 +96,9 @@ All three are released together in 0.5.0.
   Download button tooltips are now set up automatically, including for tables added after the page loads.
   Remove this call.
   The function will be removed in periscope2 0.6.0."
-- The tooltip fix is a behavior change, so it lands in Task 3 with its tests, not in the restructure.
+- The tooltip fix is a behavior change, so it lands in its own bug fix with its tests, not in the restructure.
+- The bug fixes write the code they change in ES2022.
+  Modernization covers the rest, mainly the alert handler.
 - The tooltip fix covers only `downloadableReactTable` download buttons.
   `downloadableTable` and `downloadablePlot` download buttons keep the browser's plain tooltip, as today.
 - The README states the minimum browsers: Chrome/Edge 94, Firefox 93 and Safari 16.4,
@@ -98,7 +109,7 @@ All three are released together in 0.5.0.
 - CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs.
   The `Playwright-tests` job is added with the test apps: it runs on `rocker/verse:latest`,
   installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`.
-  The linter and Vitest jobs come with Task 3.
+  The linter job comes with the tooling, and the Vitest job with the unit tests.
 - Playwright in CI checks page content and behavior only.
   Screenshot comparison against reference images is a local, Claude-assisted review step,
   because fonts render differently on Mac and Linux.
@@ -115,8 +126,11 @@ All three are released together in 0.5.0.
 
 Found by reading the current package JavaScript.
 Bugs marked **(confirmed)** were seen in a browser with the `tests/e2e/` apps.
-Writing the tests should confirm the rest.
-Each fix is its own commit, with a test for the correct behavior, and its own NEWS.md entry under Bug Fixes.
+The others are removed by the fix for a confirmed bug, or are checked by the steps to reproduce when they are fixed.
+Each fix is its own pull request, with its own NEWS.md entry under Bug Fixes.
+It is tested by hand with the bug's steps to reproduce,
+and removes the `test.fail()` marker from each Playwright test that the fix makes pass.
+A bug that has no Playwright test gets one with its fix.
 
 ### When each bug is fixed
 
@@ -124,21 +138,28 @@ Each fix is its own commit, with a test for the correct behavior, and its own NE
   Tests of known-broken behavior are written for the correct behavior
   and marked as expected failures (`test.fail()`), or left out, so a later fix doesn't show up as a test failure.
 - **Restructure (Task 1):** only the undeclared `busyTimeout` and `title`, because strict mode turns them into errors.
-- **Unit tests (Task 3):** no fixes, but writing the tests confirms each bug.
-  Tests of buggy behavior are written for the correct behavior and marked as expected failures (`it.fails`).
-  Remove a marker when its fix lands.
-- **Bug fixes (Task 3), after the unit tests and before modernization:** one pull request per area,
-  alerts then download button tooltips (the tooltip change).
-  Fixing an area before its syntax is modernized means its tests pass before the syntax changes,
-  and keeps bug-fix diffs separate from syntax diffs.
-- **Modernization (Task 3):** the remaining busy indicator bugs,
-  fixed by replacing the polling with Shiny's busy and idle events.
-  They are not fixed separately beforehand.
+- **Tooling:** no fixes.
+  The bug fixes start after it is merged,
+  because Prettier's first run reformats the whole of `periscope2.js` and would conflict with every fix.
+- **Bug fixes, after the tooling and before the unit tests:** one task and pull request per bug.
+  - Alerts: the close button fix first, then the `selector` fix, because both change the same lines.
+    The unknown status fix changes other lines and can run alongside them.
+  - Download button tooltips: the fix for tables added after the page loads also fixes tables with one download type,
+    because the new selector matches both.
+    Do it first.
+    The single-type bug's task then only checks that bug is gone.
+  - Busy indicator: the three remaining bugs are fixed together,
+    by replacing the polling with Shiny's busy and idle events.
+    Independent of the other fixes.
+- **Unit tests:** no fixes.
+  Every known bug is fixed by then, so no unit test needs an `it.fails` marker.
+- **Modernization:** no fixes.
+  Behavior does not change.
 
 ### Busy indicator
 
 The first is fixed in the restructure, because strict mode requires it.
-The other three go away when the polling is replaced with Shiny's busy and idle events.
+The other three are fixed together in one bug fix, by replacing the polling with Shiny's busy and idle events.
 
 - `busyTimeout` is never declared, so it becomes a global.
   This is an error in strict mode, which applies once the file is a module.
@@ -196,7 +217,11 @@ The planned `inserted.bs.tooltip` handler is still the more robust choice.
 
 ## Open questions
 
-None.
+- Which input an alert created with `selector` sets.
+  The documentation does not say.
+  The Playwright test assumes the selector with `#` and `.` removed (`input$alert_selector` for `#alert_selector`),
+  which is the id the handler already works out.
+  To be decided in that bug's fix, and documented in `createPSAlert()`.
 
 ## Decision log
 
@@ -232,3 +257,10 @@ Decisions made during the work, newest last.
   because the function is removed in 0.6.0.
   The app's `custom.js` and the extension's `ext.js` record `document.readyState` when they run,
   and one Playwright test adds a line to the served `periscope2.js` with `page.route()` to record when it runs.
+- The bug fixes come before the unit tests, each as its own task and pull request, not after them.
+  The team checks bug fixes by hand with the steps to reproduce,
+  and the Playwright tests already cover most of the confirmed bugs, with the fixes adding tests for the rest,
+  so the fixes do not need the unit tests.
+  Most bugs that were not confirmed are in code a fix removes.
+  The busy indicator bugs are fixed in their own bug fix, not during modernization.
+  The unit tests still come before modernization.
