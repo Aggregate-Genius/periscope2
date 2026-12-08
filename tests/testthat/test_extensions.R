@@ -3,7 +3,9 @@ context("periscope2 extensions")
 # Runs code with an empty extension registry, and puts the registry back afterwards
 with_empty_registry <- function(code) {
     old_registry <- .g_extensions$registry
-    on.exit(.g_extensions$registry <- old_registry, add = TRUE)
+    on.exit({
+        .g_extensions$registry <- old_registry
+    }, add = TRUE)
     .reset_extensions()
     force(code)
 }
@@ -11,7 +13,11 @@ with_empty_registry <- function(code) {
 # Runs code with the dashboard UI parts set, and puts the framework options back afterwards
 with_dashboard_ui <- function(code) {
     old_opts <- shiny::isolate(shiny::reactiveValuesToList(.g_opts))
-    on.exit(for (opt in names(old_opts)) .g_opts[[opt]] <- old_opts[[opt]], add = TRUE)
+    on.exit({
+        for (opt in names(old_opts)) {
+            .g_opts[[opt]] <- old_opts[[opt]]
+        }
+    }, add = TRUE)
     add_ui_header()
     add_ui_left_sidebar()
     add_ui_body()
