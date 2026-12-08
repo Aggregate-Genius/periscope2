@@ -2,8 +2,8 @@ context("periscope2 extensions")
 
 # Runs code with an empty extension registry, and puts the registry back afterwards
 with_empty_registry <- function(code) {
-    old_registry <- .extensions$registry
-    on.exit(.extensions$registry <- old_registry, add = TRUE)
+    old_registry <- .g_extensions$registry
+    on.exit(.g_extensions$registry <- old_registry, add = TRUE)
     .reset_extensions()
     force(code)
 }
@@ -50,14 +50,14 @@ test_that("register_extension - name must be a single non-empty string", {
         expect_error(register_extension(NA_character_,    dependency = dependency), msg)
         expect_error(register_extension(c("ext", "ext2"), dependency = dependency), msg)
         expect_error(register_extension(1,                dependency = dependency), msg)
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
 test_that("register_extension - needs a dependency or legacy blocks", {
     with_empty_registry({
         expect_error(register_extension("ext"), "give at least one of 'dependency' and 'legacy_blocks'")
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -66,7 +66,7 @@ test_that("register_extension - dependency must be an html dependency", {
         msg <- "'dependency' must be NULL or one htmltools::htmlDependency\\(\\)"
         expect_error(register_extension("ext", dependency = "ext.js"), msg)
         expect_error(register_extension("ext", dependency = list(test_dependency("ext"))), msg)
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -74,7 +74,7 @@ test_that("register_extension - dependency can't be named periscope2", {
     with_empty_registry({
         expect_error(register_extension("ext", dependency = test_dependency("periscope2")),
                      "the dependency name 'periscope2' is used by periscope2 itself")
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -83,7 +83,7 @@ test_that("register_extension - dependency name can't be used by another extensi
         register_extension("ext1", dependency = test_dependency("shared"))
         expect_error(register_extension("ext2", dependency = test_dependency("shared")),
                      "the dependency name 'shared' is already used by the extension 'ext1'")
-        expect_named(.extensions$registry, "ext1")
+        expect_named(.g_extensions$registry, "ext1")
 
         # the same extension can register it again
         expect_no_error(register_extension("ext1", dependency = test_dependency("shared")))
@@ -100,7 +100,7 @@ test_that("register_extension - legacy blocks must be a non-empty list of entrie
                      "'legacy_blocks' must be NULL or a non-empty list")
         expect_error(register_extension("ext", legacy_blocks = test_block("js", "block")),
                      "Wrap a single entry in list\\(\\)")
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -116,7 +116,7 @@ test_that("register_extension - each legacy block has exactly file, start and en
                                         legacy_blocks = list(good_block,
                                                              c(test_block("js", "block 2"), extra = "x"))),
                      msg)
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -127,7 +127,7 @@ test_that("register_extension - legacy block file must be js or css", {
         expect_error(register_extension("ext", legacy_blocks = list(test_block("JS", "block"))), msg)
         expect_error(register_extension("ext", legacy_blocks = list(test_block(NA_character_, "block"))), msg)
         expect_error(register_extension("ext", legacy_blocks = list(test_block(c("js", "css"), "block"))), msg)
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -141,7 +141,7 @@ test_that("register_extension - legacy block start and end are different non-emp
                      msg)
         expect_error(register_extension("ext", legacy_blocks = list(list(file = "js", start = "a", end = "a"))),
                      "'legacy_blocks' entry 1: 'start' and 'end' must be different")
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
     })
 })
 
@@ -150,7 +150,7 @@ test_that("register_extension - legacy blocks can't repeat", {
         expect_error(register_extension("ext", legacy_blocks = list(test_block("js", "block"),
                                                                     test_block("js", "block"))),
                      "'legacy_blocks' entry 2 repeats an earlier entry")
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
 
         # the same markers in the other file are a different block
         expect_no_error(register_extension("ext", legacy_blocks = list(test_block("js",  "block"),
@@ -181,7 +181,7 @@ test_that("register_extension - registering a name again replaces it in its plac
         register_extension("ext3", dependency = test_dependency("dep3"))
         register_extension("ext1", dependency = test_dependency("dep1_new"))
 
-        expect_named(.extensions$registry, c("ext1", "ext2", "ext3"))
+        expect_named(.g_extensions$registry, c("ext1", "ext2", "ext3"))
         expect_identical(dependency_names(.extension_dependencies()), c("dep1_new", "dep2", "dep3"))
     })
 })
@@ -241,7 +241,7 @@ test_that(".reset_extensions - empties the registry", {
     with_empty_registry({
         register_extension("ext1", dependency = test_dependency("dep1"))
         .reset_extensions()
-        expect_length(.extensions$registry, 0)
+        expect_length(.g_extensions$registry, 0)
         expect_identical(.extension_dependencies(), list())
         expect_equal(nrow(.extension_legacy_blocks()), 0)
     })

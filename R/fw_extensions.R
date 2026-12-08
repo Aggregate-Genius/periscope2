@@ -4,12 +4,12 @@
 # -- versions put in apps' custom.js and custom.css         --
 
 # The registry of extensions.
-# .extensions$registry is a list named by extension name, in registration order, with one entry per extension:
+# .g_extensions$registry is a list named by extension name, in registration order, with one entry per extension:
 # list(name, dependency, legacy_blocks), as register_extension() stores it.
 # Assigning to a name that is already in the list keeps its position,
 # so registering an extension again keeps its place in the load order.
-.extensions          <- new.env(parent = emptyenv())
-.extensions$registry <- list()
+.g_extensions          <- new.env(parent = emptyenv())
+.g_extensions$registry <- list()
 
 
 #' Register a periscope2 extension
@@ -88,7 +88,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
     entry <- list(name          = name,
                   dependency    = dependency,
                   legacy_blocks = legacy_blocks)
-    .extensions$registry[[name]] <- entry
+    .g_extensions$registry[[name]] <- entry
     invisible(entry)
 }
 
@@ -133,7 +133,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
         stop("register_extension(): the dependency name 'periscope2' is used by periscope2 itself. ",
              "Give the extension's dependency another name", call. = FALSE)
     }
-    for (other in .extensions$registry) {
+    for (other in .g_extensions$registry) {
         if (!identical(other$name, name) &&
             !is.null(other$dependency) &&
             identical(other$dependency$name, dependency$name)) {
@@ -205,7 +205,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
 
 # registered dependencies, in registration order, for create_application_dashboard()
 .extension_dependencies <- function() {
-    deps <- lapply(.extensions$registry, `[[`, "dependency")
+    deps <- lapply(.g_extensions$registry, `[[`, "dependency")
     unname(Filter(Negate(is.null), deps))
 }
 
@@ -224,7 +224,7 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
 #' @keywords internal
 #' @noRd
 .extension_legacy_blocks <- function() {
-    rows <- lapply(.extensions$registry, function(entry) {
+    rows <- lapply(.g_extensions$registry, function(entry) {
         lapply(entry$legacy_blocks, function(block) {
             data.frame(extension = entry$name,
                        file      = block$file,
@@ -248,6 +248,6 @@ register_extension <- function(name, dependency = NULL, legacy_blocks = NULL) {
 
 # empties the registry (for tests)
 .reset_extensions <- function() {
-    .extensions$registry <- list()
+    .g_extensions$registry <- list()
     invisible(NULL)
 }
