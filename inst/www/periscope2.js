@@ -30,8 +30,8 @@ setInterval(function() {
 function initializeReactTableTooltips() {
     // Initialize all downloadable react table tooltips
     $('.periscope-downloadable-react-table-button span.btn-group')
-    .tooltip()
-    .attr('data-tooltip-for', 'react-download-button');
+        .tooltip()
+        .attr('data-tooltip-for', 'react-download-button');
 
     // Add event handler only once
     $(document).off('show.bs.tooltip.custom').on('show.bs.tooltip.custom', function(e) {
@@ -74,31 +74,31 @@ Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
 
     alertCl = 'alert alert-dismissible';
     if (config.status !== undefined) {
-      alertCl = `${alertCl} alert-${config.status}`;
+        alertCl = `${alertCl} alert-${config.status}`;
     }
 
     if (config.elevation !== undefined) {
-      alertCl = `${alertCl} elevation-${config.elevation}`;
+        alertCl = `${alertCl} elevation-${config.elevation}`;
     }
 
     switch (config.status) {
-      case 'primary': iconType = 'info';
-        break;
-      case 'danger': iconType = 'ban';
-        break;
-      case 'info': iconType = 'info';
-        break;
-      case 'warning': iconType = 'warning';
-        break;
-      case 'success': iconType = 'check';
-        break;
-      default: console.warn(`${config.status} does not belong to allowed statuses!`)
+        case 'primary': iconType = 'info';
+            break;
+        case 'danger': iconType = 'ban';
+            break;
+        case 'info': iconType = 'info';
+            break;
+        case 'warning': iconType = 'warning';
+            break;
+        case 'success': iconType = 'check';
+            break;
+        default: console.warn(`${config.status} does not belong to allowed statuses!`)
     }
 
     closeButton = '';
 
     if (config.closable) {
-      closeButton = '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>'
+        closeButton = '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>'
     }
 
     const title = config.title;
@@ -123,29 +123,29 @@ Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
 
 
     if (config.width !== undefined) {
-      alertTag = `<div class="col-sm-${config.width}">${alertTag}</div>`
+        alertTag = `<div class="col-sm-${config.width}">${alertTag}</div>`
     }
 
     // add it to the DOM if no existing alert is found in the anchor
     if ($(`#${message.id}-alert`).length === 0) {
-      $(alertTarget).append(alertTag);
-      Shiny.setInputValue(message.id, true, { priority: 'event' });
+        $(alertTarget).append(alertTag);
+        Shiny.setInputValue(message.id, true, { priority: 'event' });
 
-      // add events only after element is inserted
+        // add events only after element is inserted
 
-      // callback -> give ability to perform more actions on the Shiny side
-      // once the alert is closed
-      $(`#${message.id}-alert`).on('closed.bs.alert', function () {
-        Shiny.setInputValue(message.id, false, { priority: 'event' });
-      });
-      // Clicking on close button does not trigger any event.
-      // Trigger the closed.bs.alert event.
-      $('[data-dismiss="alert"]').on('click', function () {
-        var alertId = $(this).parent.attr('id');
-        $(`#${alertId}.`).trigger('closed.bs.alert');
-      });
+        // callback -> give ability to perform more actions on the Shiny side
+        // once the alert is closed
+        $(`#${message.id}-alert`).on('closed.bs.alert', function () {
+            Shiny.setInputValue(message.id, false, { priority: 'event' });
+        });
+        // Clicking on close button does not trigger any event.
+        // Trigger the closed.bs.alert event.
+        $('[data-dismiss="alert"]').on('click', function () {
+            var alertId = $(this).parent.attr('id');
+            $(`#${alertId}.`).trigger('closed.bs.alert');
+        });
 
     } else {
-      console.warn(`${alertTarget} already has an alert!`);
+        console.warn(`${alertTarget} already has an alert!`);
     }
 });
