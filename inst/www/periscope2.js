@@ -47,8 +47,7 @@ function initializeReactTableTooltips() {
 }
 
 
-// Modules keep their functions to themselves, so put this one on window to keep
-// it global, as apps may call it
+// Apps may call this, so keep it global
 window.initializeReactTableTooltips = initializeReactTableTooltips;
 
 $(document).ready(function() {
