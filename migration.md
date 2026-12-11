@@ -264,3 +264,15 @@ Decisions made during the work, newest last.
   Most bugs that were not confirmed are in code a fix removes.
   The busy indicator bugs are fixed in their own bug fix, not during modernization.
   The unit tests still come before modernization.
+- Prettier uses 4-space indentation, single quotes and a 120-character line width, as the code already did.
+  CSS keeps double quotes, which `periscope2.css` already used and which are the usual style in CSS.
+  Its other settings are the defaults.
+- ESLint uses its recommended rules, `prefer-template`, and `eslint-plugin-es-x`'s
+  `restrict-to-es2022` and `restrict-to-es2022-intl-api` configs.
+  The es-x `aggressive` setting is on, because without it es-x flags a newer built-in method,
+  such as `Array.prototype.findLast()`, only when it can tell the type of the object it is called on,
+  which in this code it rarely can.
+- `no-var`, `prefer-const`, `prefer-arrow-callback` and `eqeqeq` fail on the current code,
+  so they are left off and turned on in the JavaScript modernization.
+  They are listed, commented out, in `eslint.config.mjs`.
+- The CircleCI linter job runs ESLint only, in the official `node:24` image.

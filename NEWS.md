@@ -18,6 +18,7 @@
 
 ## Bug Fixes
 
+* In the sample application, the tooltip of the "GGPlot Example w/Hover" plot now appears next to the hovered point, at any window width and on high-resolution displays. It used to appear far from the point.
   
 -----
 
