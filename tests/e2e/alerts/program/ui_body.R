@@ -23,6 +23,13 @@ alert_cases_box <- bs4Dash::box(
         shiny::tags$li("Click each button. Its alert appears to the right of it, and its value",
                        "in the server values table changes to TRUE."),
         shiny::tags$li("Close each closable alert with its x button. Its value changes to FALSE.")),
+    shiny::tags$p(shiny::tags$strong("Known bugs:")),
+    shiny::tags$ul(
+        shiny::tags$li("Closing any alert with its x button shows a TypeError in the browser console.",
+                       "The alert still closes and its server value still changes to FALSE."),
+        shiny::tags$li("The 'By selector' alert's server value stays 'not set', both when it's shown and when it's closed."),
+        shiny::tags$li("Clicking 'By selector' twice adds a second alert, with no console warning."),
+        shiny::tags$li("The 'Unknown status' alert has no icon: its icon gets the class 'fa-undefined'.")),
     alert_case(button_id   = "btn_primary",
                label       = "Primary",
                target_id   = "alert_primary",

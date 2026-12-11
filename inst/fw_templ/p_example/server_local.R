@@ -212,15 +212,19 @@ output$hover_info <- renderUI({
                                maxpoints = 1)
 
     if (NROW(point) > 0) {
-        left_pct <- (hover$x - hover$domain$left) / (hover$domain$right - hover$domain$left)
-        left_px  <- hover$range$left + left_pct * (hover$range$right - hover$range$left)
-        top_pct  <- (hover$domain$top - hover$y) / (hover$domain$top - hover$domain$bottom)
-        top_px   <- hover$range$top + top_pct * (hover$range$bottom - hover$range$top)
+        # coords_css is the mouse position in CSS pixels from the top left of the plot image.
+        # The plot image is at the bottom of the tooltip's container (the download button is
+        # above it), so the tooltip is placed from the bottom, just above and right of the mouse.
+        plot_height <- session$clientData[["output_examplePlot2-dplotOutputID_height"]]
+        left_px     <- hover$coords_css$x + 10
+        bottom_px   <- plot_height - hover$coords_css$y + 10
 
         style <- paste0("position:absolute;",
                         "z-index:100;",
+                        "margin:0;",
+                        "white-space:nowrap;",
                         "background-color: rgba(245, 245, 245, 0.85); ",
-                        "left:", left_px - 20, "px; top:", top_px + 300, "px;")
+                        "left:", left_px, "px; bottom:", bottom_px, "px;")
 
         output_panel <- wellPanel(class = "well-sm",
                                   style = style,
