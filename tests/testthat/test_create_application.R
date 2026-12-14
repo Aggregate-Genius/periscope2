@@ -44,6 +44,27 @@ expect_cleanup_create_new_application <- function(full_name,
         expect_true(!file.exists(paste0(full_name, "/program/ui_right_sidebar.R")))
     }
 
+    # periscope2's own JavaScript and CSS load from the package, so custom.js and custom.css hold only app code
+    custom_js  <- readLines(paste0(full_name, "/www/js/custom.js"))
+    custom_css <- readLines(paste0(full_name, "/www/css/custom.css"))
+    expect_false(any(grepl("periscope2 basic",    custom_js,  fixed = TRUE)))
+    expect_false(any(grepl("pcreate-alert",       custom_js,  fixed = TRUE)))
+    expect_false(any(grepl("periscope-busy-ind",  custom_js,  fixed = TRUE)))
+    expect_false(any(grepl("periscope2 basic",    custom_css, fixed = TRUE)))
+    expect_false(any(grepl(".periscope-busy-ind", custom_css, fixed = TRUE)))
+
+    if (sample_app) {
+        # the sample app keeps its example-only code
+        expect_true(any(grepl(".waiter-overlay",     custom_js,  fixed = TRUE)))
+        expect_true(any(grepl("a:not(.nav-link)",    custom_css, fixed = TRUE)))
+        expect_true(any(grepl(".btn-primary:hover",  custom_css, fixed = TRUE)))
+        expect_true(any(grepl(".btn-primary:focus",  custom_css, fixed = TRUE)))
+        expect_true(any(grepl(".btn-info:hover",     custom_css, fixed = TRUE)))
+    } else {
+        expect_identical(custom_js,  readLines(system.file("fw_templ", "www", "custom.js",  package = "periscope2")))
+        expect_identical(custom_css, readLines(system.file("fw_templ", "www", "custom.css", package = "periscope2")))
+    }
+
     if (sample_app) {
         expect_true(file.exists(paste0(full_name, "/program/data/example.csv")))
         expect_true(file.exists(paste0(full_name, "/program/data/struc_indx.csv")))

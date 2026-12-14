@@ -43,3 +43,9 @@ inst/doc
 tests/testthat/*/log/
 
 .Rprofile
+
+# JavaScript tooling
+node_modules/
+test-results/
+playwright-report/
+tests/e2e/*/screenshots/current/

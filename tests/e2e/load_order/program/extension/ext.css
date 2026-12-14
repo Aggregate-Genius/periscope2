@@ -1,0 +1,8 @@
+/* Test extension for the load_order test app.
+   Same selector as periscope2.css and the app's custom.css, so only the load
+   order decides which rule wins. Overrides periscope2.css's padding-right and
+   padding-top. The app's custom.css overrides padding-top again. */
+.help-block {
+    padding-right: 25px;
+    padding-top: 20px;
+}

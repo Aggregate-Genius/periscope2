@@ -7,7 +7,9 @@ DT
 Downloader
 Dropdown
 DropdownMenu
+ES
 JS
+JavaScript
 Navbar
 RStudio
 ResetApp
@@ -28,9 +30,11 @@ bg
 bodyAlert
 brushOpts
 bs
+canvasXpress
 clickOpts
 codecov
 coene
+colourpicker
 contentHeight
 css
 csv
@@ -49,6 +53,7 @@ downloadableTables
 downloaddatafxns
 downloadfxns
 downloadtypes
+dplyr
 dropdown
 filenameroot
 filesystem
@@ -59,6 +64,7 @@ gitignore
 hoverOpts
 hovertext
 htmlOutput
+htmltools
 http
 https
 httr
@@ -97,6 +103,7 @@ selectize
 shinyBS
 shinyServer
 shinydashboard
+shinyjs
 singleSelect
 ss
 submenu

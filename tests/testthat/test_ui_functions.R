@@ -533,7 +533,11 @@ test_that("theme - invalid color", {
 
 
 test_that("dashboard - create default dashboard", {
-    expect_snapshot(periscope2:::create_application_dashboard())
+    # the package version is in the periscope2 dependency: mask it, so the
+    # snapshot doesn't change with every version bump
+    package_version <- as.character(utils::packageVersion("periscope2"))
+    expect_snapshot(periscope2:::create_application_dashboard(),
+                    transform = function(lines) gsub(package_version, "<version>", lines, fixed = TRUE))
 })
 
 
