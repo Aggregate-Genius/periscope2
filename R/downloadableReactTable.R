@@ -36,8 +36,8 @@
 #' "Click Here")}
 #'
 #' @section Notes:
-#' When there are no rows to download in any of the linked downloaddatafxns the
-#' button will be hidden as there is nothing to download.
+#' The download button is shown whenever \code{download_data_fxns} are supplied to
+#' \code{downloadableReactTable}, regardless of the number of rows in the table data.
 #'
 #' @section Shiny Usage:
 #' Call this function at the place in ui.R where the table should be placed.
@@ -137,6 +137,9 @@ downloadableReactTableUI <- function(id,
 #'                              (default = TRUE)
 #' @param row_highlight enable highlighting rows upon mouse hover (default = TRUE)
 #' @param row_striping add zebra-striped style to table rows (default = TRUE)
+#' @param state_names Character vector of state value(s) to get. Values must be one of `"page"`, `"pageSize"`, `"pages"`,
+#'                    `"sorted"`, or `"selected"`. Duplicated values are ignored. If `NULL` is passed, `$table_state`
+#'                    element in the returned list will be `NULL`.
 #' @param table_options optional table formatting parameters check \code{?reactable::reactable} for options full list.
 #'                      Also see example below to see how to pass options (default = list())
 #' @param logger logger to use (default = NULL)
@@ -213,12 +216,14 @@ downloadableReactTable <- function(id,
                                    global_search      = TRUE,
                                    row_highlight      = TRUE,
                                    row_striping       = TRUE,
+                                   state_names        = c("page", "pageSize", "pages", "sorted", "selected"),
                                    table_options      = list(),
                                    logger             = NULL) {
         shiny::moduleServer(id,
              function(input, output, session) {
                  downloadable_module_state <- shiny::reactiveVal(list(selected_rows = NULL, table_state = NULL))
-                 is_stale                  <- shiny::reactiveVal(FALSE)
+                 # TRUE once the browser reports a row selection for the current table data
+                 selection_reported        <- shiny::reactiveVal(FALSE)
 
                  if (is.null(table_data) || !is.function(table_data)) {
                      logerror("'table_data' parameter must be a function or reactive expression.", logger = logger)
@@ -237,31 +242,42 @@ downloadableReactTable <- function(id,
                                   filenameroot = file_name_root,
                                   datafxns     = download_data_fxns,
                                   row_names    = show_rownames)
-                     shiny::observe({
-                         output$displayButton <- shiny::reactive(length(download_data_fxns) > 0)
-                         shiny::outputOptions(output, "displayButton", suspendWhenHidden = FALSE)
-                    })
+                     # the download button is shown whenever download functions are supplied,
+                     # regardless of the number of rows in the table data
+                     display_button       <- shiny::reactive(length(download_data_fxns) > 0)
+                     output$displayButton <- display_button
+                     shiny::outputOptions(output, "displayButton", suspendWhenHidden = FALSE)
 
                      if (!is.null(pre_selected_rows) && !is.function(pre_selected_rows)) {
                          logwarn("'pre_selected_rows' parameter must be a function or reactive expression. Setting default value NULL.", logger = logger)
                          pre_selected_rows <- NULL
                      }
 
+                     all_table_events <- c("page", "pageSize", "pages", "sorted", "selected")
+                     if (!is.null(state_names)) {
+                         if (!is.character(state_names) || any(!state_names %in% all_table_events)) {
+                             logwarn(paste("`state_names` values must be one of",
+                                           paste(sprintf("\"%s\"", all_table_events), collapse = ", "),
+                                           "Resetting to default value: all state names"),
+                                     logger = logger)
+                             state_names <- all_table_events
+                         }
+                         # a duplicated name would give a duplicated entry in table_state
+                         state_names <- unique(state_names)
+                     }
+
                      shiny::observeEvent(table_data(), {
-                         is_stale(TRUE)
+                         # until the browser re-renders the table, its selection refers to the previous data
+                         selection_reported(FALSE)
 
                          if (!is.data.frame(table_data())) {
-                             table_data <- shiny::reactiveVal(data.frame(table_data()))
+                             table_react_params$table_data <- NULL
+                             if (!all(is.na(table_data()))) {
+                                 table_react_params$table_data <- data.frame(table_data())
+                             }
+                         } else {
+                             table_react_params$table_data <- table_data()
                          }
-
-                         table_react_params$table_data <- table_data()
-                         output$displayButton <- shiny::reactive((length(download_data_fxns) > 0))
-
-                         if (NROW(table_react_params$table_data) == 0) {
-                            output$displayButton <- shiny::reactive(FALSE)
-
-                         }
-                         shiny::outputOptions(output, "displayButton", suspendWhenHidden = FALSE)
                      }, priority = 10)
 
                      shiny::observe({
@@ -278,51 +294,64 @@ downloadableReactTable <- function(id,
                          }
 
                      })
+                     row_selection_mode <- NULL
+                     if (!is.null(selection_mode) && (tolower(selection_mode) %in% c("single", "multiple"))) {
+                         row_selection_mode <- tolower(selection_mode)
+                     }
+
+                     # pre_selected_rows checked against the current table data. The user's requested rows in
+                     # table_react_params$pre_selected_rows are never overwritten, so a table that starts with
+                     # 0 rows still pre-selects them once rows arrive.
+                     valid_pre_selected_rows <- shiny::reactive({
+                         selected_rows <- table_react_params$pre_selected_rows
+                         rows_count    <- NROW(table_react_params$table_data)
+
+                         if (is.null(row_selection_mode) || (length(selected_rows) == 0) || (rows_count == 0)) {
+                             selected_rows <- NULL
+                         } else {
+                             if ((row_selection_mode == "single") && (length(selected_rows) > 1)) {
+                                 logwarn("when 'selection_mode' is 'single', only first value of 'pre_selected_rows' will be used",
+                                         logger = logger)
+                                 selected_rows <- selected_rows[1]
+                             }
+
+                             excluded_indices <- selected_rows[vapply(selected_rows,
+                                         function(row) {
+                                             (row < 1) || (row > rows_count)
+                                         },
+                                         logical(1))]
+                             if (length(excluded_indices) > 0) {
+                                 if (length(excluded_indices) == length(selected_rows)) {
+                                     logwarn("All 'pre_selected_rows' values are out of range. Setting default value NULL.",
+                                             logger = logger)
+                                     selected_rows <- NULL
+                                 } else {
+                                     value_msg <- paste("value:", excluded_indices[1] ,"as it is")
+                                     if (length(excluded_indices) > 1) {
+                                         value_msg <- paste("values:", paste0(excluded_indices, collapse = ", "), "as they are")
+                                     }
+
+                                     logwarn(paste("Excluding 'pre_selected_rows'" , value_msg, "out of range."),
+                                             logger = logger)
+                                     selected_rows <- selected_rows[!(selected_rows %in% excluded_indices)]
+                                 }
+                             }
+                         }
+
+                         return(selected_rows)
+                     })
+
                      output$reactTableOutputID <- reactable::renderReactable({
                          table_output <- NULL
 
-                         if (!all(is.na(table_react_params$table_data)) &&
-                             !is.null(table_react_params$table_data) &&
+                         # a data.frame with columns but no rows is still a valid table: it gets all the table
+                         # arguments (search, height, striping, table_options, ...) so later updates
+                         # (i.e. reactable::updateReactable) keep the same styling
+                         if (!is.null(table_react_params$table_data) &&
                              (NCOL(table_react_params$table_data) > 0)) {
-                             row_selection_mode <- NULL
-                             if (!is.null(selection_mode) && (tolower(selection_mode) %in% c("single", "multiple"))) {
-                                 row_selection_mode <- tolower(selection_mode)
-
-                                 if ((row_selection_mode == "single") && (length(table_react_params$pre_selected_rows) > 1)) {
-                                     logwarn("when 'selection_mode' is 'single', only first value of 'pre_selected_rows' will be used",
-                                             logger = logger)
-                                     table_react_params$pre_selected_rows <- table_react_params$pre_selected_rows[1]
-                                 }
-
-                                 if (length(table_react_params$pre_selected_rows) > 0) {
-                                     excluded_indices <- table_react_params$pre_selected_rows[
-                                         sapply(table_react_params$pre_selected_rows,
-                                                function(x) {
-                                                    x < 1 || x > NROW(table_react_params$table_data)
-                                                    })]
-                                     if (length(excluded_indices) > 0) {
-                                         if (length(excluded_indices) == length(table_react_params$pre_selected_rows)) {
-                                             logwarn("All 'pre_selected_rows' values are out of range. Setting default value NULL.",
-                                                     logger = logger)
-                                             table_react_params$pre_selected_rows <- NULL
-                                         } else {
-                                             value_msg <- paste("value:", excluded_indices[1] ,"as it is")
-                                             if (length(excluded_indices) > 1) {
-                                                 value_msg <- paste("values:", paste0(excluded_indices, collapse = ", "), "as they are")
-                                             }
-
-                                             logwarn(paste("Excluding 'pre_selected_rows'" , value_msg, "out of range."),
-                                                     logger = logger)
-                                             table_react_params$pre_selected_rows <- table_react_params$pre_selected_rows[
-                                                 !(table_react_params$pre_selected_rows %in% excluded_indices)]
-                                         }
-                                     }
-                                 }
-                             }
-
                              table_arguments <- list(data            = table_react_params$table_data,
                                                      selection       = row_selection_mode,
-                                                     defaultSelected = table_react_params$pre_selected_rows,
+                                                     defaultSelected = valid_pre_selected_rows(),
                                                      pagination      = pagination,
                                                      height          = table_height,
                                                      rownames        = show_rownames,
@@ -352,38 +381,46 @@ downloadableReactTable <- function(id,
                              }
 
                              table_output <- do.call(reactable::reactable, table_arguments)
-
                          }
                          table_output
                     })
-                 }
-                 shiny::observe({
 
-                     table_state   <- reactable::getReactableState("reactTableOutputID")
-                     selected_rows <- NULL
+                     # the browser reports the selection whenever it changes, including when it is cleared.
+                     # It is tracked whatever state_names is, because selected_rows is always returned
+                     shiny::observeEvent(reactable::getReactableState(outputId = "reactTableOutputID", name = "selected"), {
+                         selection_reported(TRUE)
+                     }, ignoreNULL = FALSE, ignoreInit = TRUE, priority = 20)
 
-                     # data is just re/set and new react state is not ready yet
-                     if (is_stale()) {
-                         # If the state is NULL or empty, it means the browser just finished resetting.
-                         # We can turn off the stale flag.
-                         if (is.null(table_state) || is.null(table_state$selected)) {
-                             is_stale(FALSE)
-                            if (!is.null(table_react_params) && !is.null(table_react_params$pre_selected_rows) && is.data.frame(table_data())) {
-                                selected_rows <- table_data()[table_react_params$pre_selected_rows, ]
-                            }
-                         }
+                     shiny::observe({
+                         table_state <- NULL
+                         if (length(state_names) > 0) {
+                             table_state <- reactable::getReactableState(outputId = "reactTableOutputID", name = state_names)
 
-                         downloadable_module_state(list(selected_rows = selected_rows, table_state = NULL))
-
-                     } else { # the table is rendered, get the state directly from react table
-                         if (!is.null(table_state)) {
-                             if (!is.null(table_state$selected) && is.data.frame(table_data())) {
-                                 selected_rows <- table_data()[table_state$selected, ]
+                             # a single state name gives its value directly, or NULL when it is not reported yet
+                             if ((length(state_names) == 1) && !is.null(table_state)) {
+                                 table_state <- stats::setNames(list(table_state), state_names)
                              }
-                             downloadable_module_state(list(selected_rows = selected_rows, table_state = table_state))
                          }
-                     }
-                 })
+
+                         # until the browser reports a selection for the current table data, the pre-selected
+                         # rows are returned, so the previous data's row numbers are never applied to new data
+                         selected_indices <- valid_pre_selected_rows()
+                         if (selection_reported()) {
+                             selected_indices <- reactable::getReactableState(outputId = "reactTableOutputID", name = "selected")
+                         } else if (!is.null(table_state) && ("selected" %in% names(table_state))) {
+                             # the reported selection still belongs to the previous data, so table_state
+                             # reports the same selection as selected_rows
+                             table_state["selected"] <- list(selected_indices)
+                         }
+
+                         selected_rows <- NULL
+                         if ((length(selected_indices) > 0) && is.data.frame(table_react_params$table_data)) {
+                             selected_rows <- table_react_params$table_data[selected_indices, , drop = FALSE]
+                         }
+
+                         downloadable_module_state(list(selected_rows = selected_rows, table_state = table_state))
+                     })
+                 }
 
                  downloadable_module_state
             }
