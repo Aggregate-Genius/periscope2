@@ -1,6 +1,7 @@
 # periscope2
 
 Instructions for AI coding agents working in this repository.
+For setup and the developer workflow written for people, see `CONTRIBUTING.md`.
 
 periscope2 is an R package (on CRAN) for building enterprise 'shiny' applications on 'bs4Dash' (Bootstrap 4).
 It provides Shiny modules (downloadable tables, plots and files, app reset, log viewer, alerts), UI layout helpers,
