@@ -285,19 +285,23 @@ plot_downloader_box <- box(
     fluidRow(column(width = 12,
                     tags$h3("Example")),
              tags$br(),
-             column(width = 6, downloadablePlotUI("examplePlot2",
-                                                  list("jpeg", "csv"),
-                                                  "Download plot or data",
-                                                  btn_halign  = "left",
-                                                  btn_valign  = "top",
-                                                  btn_overlap = FALSE,
-                                                  hoverOpts   = plot2_hover)),
+             column(width = 6,
+                    # The hover tooltip is placed from the bottom of this div, which is the bottom of the plot.
+                    # The flex column keeps the floated download button above the plot, inside the div.
+                    div(style = "position:relative; display:flex; flex-direction:column;",
+                        downloadablePlotUI("examplePlot2",
+                                           list("jpeg", "csv"),
+                                           "Download plot or data",
+                                           btn_halign  = "left",
+                                           btn_valign  = "top",
+                                           btn_overlap = FALSE,
+                                           hoverOpts   = plot2_hover),
+                        uiOutput("hover_info"))),
              column(width = 6, downloadablePlotUI("examplePlot3",
                                                   list("png", "tiff",
                                                        "txt", "tsv"),
                                                   btn_overlap = FALSE,
-                                                  "Download plot or data"))),
-    uiOutput("hover_info")
+                                                  "Download plot or data")))
 )
 
 reset_application_box <- box(

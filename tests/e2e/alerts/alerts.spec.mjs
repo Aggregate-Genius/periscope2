@@ -83,6 +83,14 @@ test.describe('alerts', () => {
         await expect.poll(() => messages.warnings).toContain('unknown does not belong to allowed statuses!');
     });
 
+    test('an unknown status gives no fa-undefined icon', async ({ page }) => {
+        test.fail(true, 'Known bug: alerts with an unknown status get an icon with the class fa-undefined');
+
+        await page.click('#btn_unknown_status');
+        await expect(page.locator('#alert_unknown_status .alert')).toHaveCount(1);
+        await expect(page.locator('#alert_unknown_status .alert i.fa-undefined')).toHaveCount(0, { timeout: 2000 });
+    });
+
     test('closing an alert raises no page errors', async ({ page }) => {
         test.fail(true, 'Known bug: the close-button click handler throws a TypeError');
         const messages = collectConsole(page);
@@ -101,5 +109,16 @@ test.describe('alerts', () => {
         await page.click('#btn_selector');
         await expect(page.locator('#alert_selector .alert')).toHaveCount(1);
         await expect(serverValue(page, 'alert_selector')).toHaveText('TRUE', { timeout: 2000 });
+    });
+
+    test('a second alert created with selector is not added, and the console warns', async ({ page }) => {
+        test.fail(true, 'Known bug: alerts created with selector skip the duplicate check');
+        const messages = collectConsole(page);
+
+        await page.click('#btn_selector');
+        await expect(page.locator('#alert_selector .alert')).toHaveCount(1);
+        await page.click('#btn_selector');
+        await expect.poll(() => messages.warnings, { timeout: 2000 }).toContain('#alert_selector already has an alert!');
+        await expect(page.locator('#alert_selector .alert')).toHaveCount(1);
     });
 });
