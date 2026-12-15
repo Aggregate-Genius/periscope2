@@ -172,7 +172,7 @@ jobs:
 
 
 
-  # Lints the package JavaScript (inst/www/periscope2.js) with ESLint.
+  # Lints all the JavaScript in the package (inst/, tests/ and the *.mjs configs) with ESLint.
   # Needs Node only: the official Node 24 image, the same Node version as the Playwright-tests job.
   JavaScript-lint:
     docker:

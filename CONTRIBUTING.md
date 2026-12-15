@@ -64,20 +64,32 @@ The JavaScript standards, including the supported browsers, are in [`AGENTS.md`]
 
 ### Linting and formatting
 
+The linter and the formatter cover all the JavaScript and CSS in the package, not only those two files:
+the app templates in `inst/fw_templ/`, the tests and test apps in `tests/`, `vignettes/style.css`
+and the `*.mjs` configs in the package root.
+Generated files in `docs/` are not checked.
+
 Run these from the package root in a shell, after `npm ci`:
 
 | Command | What it does |
 |---|---|
-| `npm run lint` | Checks `periscope2.js` with ESLint and reports problems. It changes no files |
-| `npm run format` | Reformats `periscope2.js` and `periscope2.css` with Prettier. **It rewrites the files** |
+| `npm run lint` | Checks the JavaScript with ESLint and reports problems. It changes no files |
+| `npm run format` | Reformats the JavaScript and CSS with Prettier. **It rewrites the files** |
 | `npm run format:check` | Reports the files Prettier would change, without changing them |
 
-**Before committing a change to either file, run `npm run format`, then `npm run lint`.**
+**Before committing a change to any JavaScript or CSS file, run `npm run format`, then `npm run lint`.**
 Formatting settings are in `.prettierrc.json` and lint rules are in `eslint.config.mjs`.
-The linter enforces the ES2022 language level described in `AGENTS.md`.
 
-The linter only checks `inst/www/periscope2.js`; it does not check the CSS.
-`format` and `format:check` cover both files.
+The linter treats two kinds of JavaScript differently:
+
+- Browser code, which runs in the user's browser: `periscope2.js`, the templates' `custom.js`
+  and the test apps' `*.js` files in `tests/e2e/`.
+  The linter enforces the ES2022 language level described in `AGENTS.md`.
+- Node code: the `*.mjs` configs and the tests.
+  They run in Node, so the ES2022 limit does not apply.
+
+`periscope2.js` and the sample app's `custom.js` have not been modernized yet,
+so a few of the style rules are off for them until they are.
 
 If the linter reports a problem, fix the code.
 Do not silence the rule with a comment or a config change unless the team has agreed to it.
@@ -117,8 +129,10 @@ are all in [`tests/e2e/README.md`](tests/e2e/README.md).
 |---|---|
 | R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()` |
 | `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:unit`, `npm run test:e2e` |
+| Unit tests (`tests/js/`) | `npm run format`, `npm run lint`, `npm run test:unit` |
 | `periscope2.css` | `npm run format`, `npm run test:e2e`, `npm run screenshots` and review the comparison |
-| App templates (`inst/fw_templ/`) | `devtools::test()`, `npm run test:e2e` |
+| App templates (`inst/fw_templ/`) | `npm run format`, `npm run lint`, `devtools::test()`, `npm run test:e2e` |
+| Any other JavaScript or CSS | `npm run format`, `npm run lint` (for JavaScript) |
 
 For any user-visible change, also add an entry to `NEWS.md`,
 under the development version at the top,

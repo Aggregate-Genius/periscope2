@@ -59,12 +59,15 @@ They need R with the package's dependencies, and Node:
   for comparison with the reference images in `screenshots/reference/`.
   `current/compare.html` shows each pair side by side.
 
-Linting and formatting the package JavaScript and CSS (`inst/www/periscope2.js` and `inst/www/periscope2.css`),
+Linting and formatting all the JavaScript and CSS in the package
+(in `inst/`, `tests/`, `vignettes/` and the `*.mjs` configs in the package root),
 from the package root in a shell, after `npm ci`:
 
-- `npm run lint`: check `periscope2.js` with ESLint (`eslint.config.mjs`).
-- `npm run format`: reformat both files with Prettier (`.prettierrc.json`).
-  Run it before committing a change to either file.
+- `npm run lint`: check the JavaScript with ESLint (`eslint.config.mjs`).
+  Browser code (`inst/`, and the test apps' `*.js` in `tests/e2e/`) is limited to ES2022.
+  Node code (the `*.mjs` configs and tests) is not.
+- `npm run format`: reformat the JavaScript and CSS with Prettier (`.prettierrc.json`).
+  Run it before committing a change to any of these files.
 - `npm run format:check`: report the files Prettier would change, without changing them.
 
 CI is CircleCI (`.circleci/config.yml`).
@@ -182,6 +185,8 @@ JavaScript tests:
 - Unit tests use Vitest.
   They import functions from `periscope2.js` directly.
   Each test file is `tests/js/<name>.test.mjs`.
+  They run in Node, so the ES2022 limit does not apply to them,
+  but the other standards above do, and `npm run lint` checks them.
 - Functional tests use Playwright against the `tests/e2e/` apps.
   Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
 - A test for a known bug checks the correct behavior and is marked `test.fail()` (Playwright) or `it.fails` (Vitest).

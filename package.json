@@ -4,9 +4,9 @@
   "description": "JavaScript tooling for periscope2. Not part of the R package.",
   "type": "module",
   "scripts": {
-    "lint": "eslint inst/www/periscope2.js",
-    "format": "prettier --write inst/www/periscope2.js inst/www/periscope2.css",
-    "format:check": "prettier --check inst/www/periscope2.js inst/www/periscope2.css",
+    "lint": "eslint inst tests \"*.mjs\"",
+    "format": "prettier --write \"inst/**/*.{js,css}\" \"tests/**/*.{js,mjs,css}\" \"vignettes/*.css\" \"*.mjs\"",
+    "format:check": "prettier --check \"inst/**/*.{js,css}\" \"tests/**/*.{js,mjs,css}\" \"vignettes/*.css\" \"*.mjs\"",
     "test:unit": "vitest run",
     "test:e2e": "playwright test --grep-invert @screenshot",
     "screenshots": "node tests/e2e/screenshots.mjs"
