@@ -20,11 +20,12 @@ and `create_application()`, which generates a new app from the templates in `ins
   - `p_example/`: files for the sample app (`create_application(sample_app = TRUE)`),
     including its `custom.js` and `custom.css` with the sample app's own code.
   - `www/`: the `custom.js` and `custom.css` stubs, images and the theme file for an empty app.
+    `www/widgets/widgets.css` is not copied into apps: the announcements addin uses it.
 - `tests/e2e/`: small apps for end-to-end tests, one per part of the package JavaScript and CSS,
   run with `Rscript tests/e2e/launcher.R <app> [port]`.
   They are the reference for how each feature should behave.
   See `tests/e2e/README.md`.
-- `tests/testthat/`: unit tests.
+- `tests/testthat/`: R unit tests.
   Tests that need an app (such as the sidebar conversion tests) create one from the current templates
   with `create_application()` in a temp folder.
   Do not add copies of generated apps as fixtures, because they go out of date when the templates change.
@@ -39,12 +40,12 @@ and `create_application()`, which generates a new app from the templates in `ins
 Run from the package root in R:
 
 - `devtools::document()`: regenerate `man/` and `NAMESPACE` after changing roxygen comments.
-- `devtools::test()`: run the unit tests.
+- `devtools::test()`: run the R unit tests.
   `devtools::test(filter = "downloadable_react_table")` runs one file.
-- `devtools::check()`: full `R CMD check`, as CI runs it.
+- `devtools::check()`: full `R CMD check`, which CI also runs.
 
 Functional tests (Playwright), from the package root in a shell.
-They need R with the package's dependencies, and Node:
+They need R with the package's dependencies, and Node (24.18 or later, or 22.23 or later; CI uses Node 24):
 
 - `npm ci` and `npx playwright install chromium`: one-time setup.
 - `npm run test:e2e`: run the Playwright tests.
@@ -63,6 +64,10 @@ from the package root in a shell, after `npm ci`:
 - `npm run format`: reformat the JavaScript and CSS with Prettier (`.prettierrc.json`).
   Run it before committing a change to any of these files.
 - `npm run format:check`: report the files Prettier would change, without changing them.
+
+When you add JavaScript or CSS somewhere these commands don't cover,
+add it to the `lint` and `format` scripts in `package.json` and to the matching block in `eslint.config.mjs`.
+ESLint reports no problems for a file that no block matches.
 
 CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.
@@ -85,16 +90,34 @@ The `JavaScript-lint` job runs `npm run lint` and `npm run format:check` with No
 
 ## Tests
 
-- Unit tests use testthat edition 3 and `shiny::testServer()` for module server logic.
 - Test behavior that users rely on.
   Do not lock in behavior that is known to be wrong.
   Write the test for the correct behavior and fix the code.
+
+R tests:
+
+- Unit tests use testthat edition 3 and `shiny::testServer()` for module server logic.
 - Mock only the surroundings (Shiny session, timers, files).
   Do not mock the logic under test.
 
+JavaScript and CSS tests:
+
+- The package JavaScript and CSS are tested with Playwright against the `tests/e2e/` apps.
+  Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
+  There are no JavaScript unit tests.
+  `periscope2.js` exports no functions, and its code is wiring between Shiny and the page,
+  which the Playwright tests check in a real browser with the real R side.
+- The Playwright tests run in Node, so the ES2022 limit does not apply to them,
+  but the other JavaScript standards do, and `npm run lint` checks them.
+- A test for a known bug checks the correct behavior and is marked `test.fail()`, with a reason naming the bug.
+  It passes while the bug is there.
+  Remove the marker in the commit that fixes the bug.
+- Comparing screenshots with the references is a review step, not a test: look at both and judge whether they match.
+  Update a reference only when a change to the look is intended.
+
 ## Markdown
 
-- In the developer docs (`AGENTS.md`, `migration.md`, `tests/e2e/README.md` and new files like them),
+- In the developer docs (`AGENTS.md`, `CONTRIBUTING.md`, `migration.md`, `tests/e2e/README.md` and new files like them),
   use semantic line breaks: put each sentence on its own line,
   and break a sentence longer than 120 characters at a natural pause,
   such as after a comma or before "and", "which" or "because".
@@ -153,6 +176,9 @@ Rules for package code:
 
 Work is underway to change this.
 Do not apply these targets to code that has not been migrated yet unless the task asks for it.
+New JavaScript, including tests, follows the JavaScript standards below from the start.
+The linter checks `const`/`let`, arrow functions, template literals and `===`
+in every file except `periscope2.js` and the sample app's `custom.js`, and the ES2022 limit in all browser code.
 
 - Download button tooltips are set up automatically, including for tables added after the page loads.
   `initializeReactTableTooltips()` stays as a deprecated global in 0.5.0
@@ -172,18 +198,3 @@ JavaScript standards:
   with a minimum of Chrome/Edge 94, Firefox 93 and Safari 16.4, the first versions that support all of ES2022.
 - Do not use top-level `await`.
   Safari before 27 supports it only partly when several modules import a module that uses it.
-
-JavaScript tests:
-
-- The package JavaScript is tested with Playwright against the `tests/e2e/` apps.
-  Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
-  There are no JavaScript unit tests.
-  `periscope2.js` exports no functions, and its code is wiring between Shiny and the page,
-  which the Playwright tests check in a real browser with the real R side.
-- The Playwright tests run in Node, so the ES2022 limit does not apply to them,
-  but the other standards above do, and `npm run lint` checks them.
-- A test for a known bug checks the correct behavior and is marked `test.fail()`.
-  It passes while the bug is there.
-  Remove the marker in the commit that fixes the bug.
-- Comparing screenshots with the references is a review step, not a test: look at both and judge whether they match.
-  Update a reference only when a change to the look is intended.

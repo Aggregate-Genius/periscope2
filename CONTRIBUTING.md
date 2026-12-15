@@ -40,7 +40,8 @@ npm ci
 npx playwright install chromium
 ```
 
-Run `npm ci` again whenever `package.json` or `package-lock.json` changes, for example after pulling a branch that changed them.
+Run `npm ci` again whenever `package.json` or `package-lock.json` changes,
+for example after pulling a branch that changed them.
 `npm ci` installs exactly the versions in `package-lock.json`, so everyone, and CI, gets the same tool versions.
 The Playwright step downloads the browser that the functional tests use.
 You can skip the Node setup if you only change R code.
@@ -53,10 +54,11 @@ Run these from the package root in R:
 |---|---|
 | `devtools::load_all()` | Load the package source while you work, with no reinstall |
 | `devtools::document()` | After changing roxygen comments. Regenerates `man/` and `NAMESPACE` |
-| `devtools::test()` | Run the unit tests. `devtools::test(filter = "downloadable_react_table")` runs one test file |
+| `devtools::test()` | Run the R unit tests. `devtools::test(filter = "downloadable_react_table")` runs one test file |
 | `devtools::check()` | The full `R CMD check`, which CI also runs. Run before opening a pull request |
 
-The code standards (indentation, `pkg::fun()` calls, roxygen conventions, testing guidelines) are in [`AGENTS.md`](AGENTS.md).
+The code standards (indentation, `pkg::fun()` calls, roxygen conventions, testing guidelines)
+are in [`AGENTS.md`](AGENTS.md).
 
 If the spell check flags a new word in the documentation, add it to `inst/WORDLIST`.
 `spelling::spell_check_package()` lists the words it flags.
@@ -74,7 +76,8 @@ and the `*.mjs` configs in the package root.
 Generated files in `docs/` are not checked.
 If you add JavaScript or CSS somewhere not listed here,
 add it to the `lint` and `format` scripts in `package.json` and to the matching block in `eslint.config.mjs`.
-ESLint reports no problems for a file that no block in `eslint.config.mjs` matches, so a missing pattern is easy to miss.
+ESLint reports no problems for a file that no block in `eslint.config.mjs` matches,
+so a missing pattern is easy to miss.
 
 Run these from the package root in a shell, after `npm ci`:
 
@@ -92,7 +95,7 @@ The linter treats two kinds of JavaScript differently:
 - Browser code, which runs in the user's browser: `periscope2.js`, the templates' `custom.js`
   and the test apps' `*.js` files in `tests/e2e/`.
   The linter enforces the ES2022 language level described in `AGENTS.md`.
-- Node code: the `*.mjs` configs and the tests.
+- Node code: the `*.mjs` configs and the Playwright tests.
   They run in Node, so the ES2022 limit does not apply.
 
 `periscope2.js` and the sample app's `custom.js` have not been modernized yet,
@@ -107,8 +110,8 @@ The package JavaScript is tested only with the Playwright tests, against the tes
 It has no unit tests: `periscope2.js` exports no functions,
 and its code is wiring between Shiny and the page, which is best checked in a real browser with the real R side.
 
-Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css` or the app templates in `inst/fw_templ/`,
-and before opening a pull request with such a change.
+Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css`
+or the app templates in `inst/fw_templ/`, and before opening a pull request with such a change.
 Also run them after a change to R code behind a feature that has a test app in `tests/e2e/`,
 such as `createPSAlert()`, `downloadableReactTable` or the way `create_application()` builds an app.
 For other R changes, the R unit tests are enough.
@@ -155,6 +158,6 @@ An unformatted JavaScript or CSS file fails the `JavaScript-lint` job, so run `n
 
 - `man/` and `docs/` are generated.
   Change the roxygen comments or the vignettes, and regenerate.
-- In the developer docs (`AGENTS.md`, this file, `tests/e2e/README.md` and new files like them),
+- In the developer docs (`AGENTS.md`, this file, `migration.md`, `tests/e2e/README.md` and new files like them),
   put each sentence on its own line, as described in `AGENTS.md`.
   `README.md`, `NEWS.md` and the vignettes keep one line per paragraph.
