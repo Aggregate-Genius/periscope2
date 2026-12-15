@@ -1,0 +1,142 @@
+# Contributing to periscope2
+
+This guide is for people who work on the periscope2 package itself.
+If you want to build apps with periscope2, see the [README](README.md) and the package vignettes instead.
+
+It covers how to set up a development environment and the checks to run before opening a pull request.
+The code standards are in [`AGENTS.md`](AGENTS.md),
+which also gives AI coding agents a short list of the same commands.
+Everything about the end-to-end test apps is in [`tests/e2e/README.md`](tests/e2e/README.md).
+
+## What is in the repository
+
+periscope2 is an R package with a small amount of JavaScript and CSS, so there are two toolchains:
+R (devtools, testthat, roxygen2) for the package, and Node (ESLint, Prettier, Playwright) for the JavaScript and CSS.
+The Node tooling is for development only.
+It is not part of the R package, and `.Rbuildignore` keeps it out of the built package.
+The "Repository layout" section of [`AGENTS.md`](AGENTS.md) says where things live.
+
+## Setting up
+
+You need R (4.2 or later) and, for the JavaScript and CSS tooling, Node.
+Use a Node version in the `engines` range in `package.json`; CI uses Node 24.
+npm warns when you run `npm ci` with a version outside that range.
+
+**R.** In an R session started in the package root:
+
+```r
+install.packages("devtools")
+devtools::install_dev_deps()
+```
+
+This installs the package's dependencies, including the suggested packages.
+
+**Node.** Once, in a terminal in the package root:
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Run `npm ci` again whenever `package.json` or `package-lock.json` changes,
+for example after pulling a branch that changed them.
+The Playwright step downloads the browser that the functional tests use.
+You can skip the Node setup if you only change R code.
+
+## Working on R code
+
+Run these from the package root in R:
+
+| Command | When |
+|---|---|
+| `devtools::load_all()` | Load the package source while you work, with no reinstall |
+| `devtools::document()` | After changing roxygen comments. Regenerates `man/` and `NAMESPACE` |
+| `devtools::test()` | Run the R unit tests. `devtools::test(filter = "downloadable_react_table")` runs one test file |
+| `devtools::check()` | The full `R CMD check`, which CI also runs. Run before opening a pull request |
+
+The code standards (indentation, `pkg::fun()` calls, roxygen conventions, testing guidelines)
+are in [`AGENTS.md`](AGENTS.md).
+
+If the spell check flags a new word in the documentation, add it to `inst/WORDLIST`.
+`spelling::spell_check_package()` lists the words it flags.
+
+## Working on the JavaScript and CSS
+
+The package JavaScript and CSS are two files, `inst/www/periscope2.js` and `inst/www/periscope2.css`.
+The JavaScript standards, including the supported browsers, are in [`AGENTS.md`](AGENTS.md).
+
+### Linting and formatting
+
+The linter and the formatter cover all the JavaScript and CSS in the package, except the generated `docs/`.
+The file patterns are in the `lint` and `format` scripts in `package.json` and in `eslint.config.mjs`.
+If you add JavaScript or CSS somewhere those patterns don't cover, add it to them.
+ESLint reports no problems for a file that no block in `eslint.config.mjs` matches,
+so a missing pattern is easy to miss.
+
+Run these from the package root in a shell, after `npm ci`:
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | Checks the JavaScript with ESLint and reports problems. It changes no files |
+| `npm run format` | Reformats the JavaScript and CSS with Prettier. **It rewrites the files** |
+| `npm run format:check` | Reports the files Prettier would change, without changing them |
+
+**Before committing a change to any JavaScript or CSS file, run `npm run format`, then `npm run lint`.**
+Formatting settings are in `.prettierrc.json` and lint rules are in `eslint.config.mjs`.
+
+The linter holds code that runs in users' browsers to ES2022 (see `AGENTS.md`).
+Node code, such as the configs and the Playwright tests, isn't limited.
+
+If the linter reports a problem, fix the code.
+Do not silence the rule with a comment or a config change unless the team has agreed to it.
+
+### Functional tests and screenshots
+
+The package JavaScript is tested only with the Playwright tests, against the test apps in `tests/e2e/`.
+It has no unit tests: `periscope2.js` exports no functions,
+and its code is wiring between Shiny and the page, which is best checked in a real browser with the real R side.
+
+Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css`
+or the app templates in `inst/fw_templ/`, and before opening a pull request with such a change.
+Also run them after a change to R code behind a feature that has a test app in `tests/e2e/`,
+such as `createPSAlert()`, `downloadableReactTable` or the way `create_application()` builds an app.
+For other R changes, the R unit tests are enough.
+
+```bash
+npm run test:e2e
+```
+
+After a change that affects how generated apps look, mainly CSS changes, also run `npm run screenshots`
+and compare the new screenshots with the references by eye.
+
+How to read the results, run a test app by hand, review screenshots and add a new test app
+are all in [`tests/e2e/README.md`](tests/e2e/README.md).
+
+## Before opening a pull request
+
+| If you changed | Run |
+|---|---|
+| R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()`, and `npm run test:e2e` if a test app covers the feature |
+| `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:e2e` |
+| `periscope2.css` | `npm run format`, `npm run test:e2e`, `npm run screenshots` and review the comparison |
+| App templates (`inst/fw_templ/`) | `npm run format`, `npm run lint`, `devtools::test()`, `npm run test:e2e` |
+| Any other JavaScript or CSS | `npm run format`, `npm run lint` (for JavaScript) |
+
+For any user-visible change, also add an entry to `NEWS.md`,
+under the development version at the top,
+in the New Features, Enhancements or Bug Fixes group.
+
+## Continuous integration
+
+CI is CircleCI; see `.circleci/config.yml` for the jobs.
+It runs the same checks as the commands above, including `npm run format:check`,
+so an unformatted JavaScript or CSS file fails CI.
+Run `npm run format` before you commit.
+
+## Documentation files
+
+- `man/` and `docs/` are generated.
+  Change the roxygen comments or the vignettes, and regenerate.
+- In the developer docs (`AGENTS.md`, this file, `tests/e2e/README.md` and new files like them),
+  put each sentence on its own line, as described in `AGENTS.md`.
+  `README.md`, `NEWS.md` and the vignettes keep one line per paragraph.

@@ -5,9 +5,10 @@
  * and before the app's own www/css/custom.css, so app rules override these.
  */
 
-aside#sidebarId, aside#controlbarId {
+aside#sidebarId,
+aside#controlbarId {
     position: absolute;
-    z-index: 0!important;
+    z-index: 0 !important;
 }
 
 /* Application Header (busy indicator - app title - app menu) */
@@ -48,8 +49,7 @@ div#app_header {
 }
 
 /* header menu*/
-div#header_menu{
-
+div#header_menu {
 }
 
 ul.dropdown-menu {
@@ -62,26 +62,24 @@ ul.dropdown-menu {
     display: none !important;
 }
 
-
 /* Other */
 .help-block {
     padding: 12px 15px 0 12px;
 }
 
-
 .wrapper {
     background-color: #ecf0f5 !important;
 }
 
-
 /* --- MODULES --- */
 
 /* Download Button */
-.periscope-download-btn { }
+.periscope-download-btn {
+}
 .periscope-download-choice {
-    display        : flex;
+    display: flex;
     justify-content: left;
-    margin-left    : 10%;
+    margin-left: 10%;
 }
 
 /*downloadfile multi dropdown file*/
@@ -95,7 +93,8 @@ table.shiny-table {
 }
 
 /* Downloadable Table */
-.periscope-downloadable-table { }
+.periscope-downloadable-table {
+}
 .periscope-downloadable-table-header > div {
     float: right;
 }
@@ -110,7 +109,8 @@ table.shiny-table {
 }
 
 /* Downloadable Plot */
-.periscope-downloadable-plot { }
+.periscope-downloadable-plot {
+}
 .periscope-downloadable-plot-button {
     position: relative;
     margin-left: 5px;
@@ -122,10 +122,10 @@ table.shiny-table {
 /* Modal related CSS rules */
 /* Modal Title*/
 h2#swal2-title {
-    text-align: left!important;
-    font-weight: bold!important;
-    margin: 0!important;
-    font-size: large!important;
+    text-align: left !important;
+    font-weight: bold !important;
+    margin: 0 !important;
+    font-size: large !important;
     border-bottom: 1px solid #e5e5e5;
     padding: 15px;
 }
@@ -136,8 +136,8 @@ button.swal2-close {
     font-weight: bold;
     line-height: 1;
     color: #000;
-    text-shadow: 0 1px 0 #FFFFFE;
-    opacity: .2;
+    text-shadow: 0 1px 0 #fffffe;
+    opacity: 0.2;
     padding-top: 15px;
     padding-right: 15px;
     box-shadow: none !important;
@@ -148,7 +148,7 @@ button.swal2-close:hover {
     text-decoration: none;
     cursor: pointer;
     filter: alpha(opacity=50);
-    opacity: .5;
+    opacity: 0.5;
 }
 
 button.swal2-close:focus {
@@ -166,22 +166,22 @@ div#swal2-html-container {
 
 /* downloadableReactTable Tooltip */
 .tooltip[data-tooltip-for="react-download-button"] .tooltip-inner {
-  background-color: #ffffff !important;
-  color: #212529 !important;
-  border: 1px solid #d1d5db !important;
+    background-color: #ffffff !important;
+    color: #212529 !important;
+    border: 1px solid #d1d5db !important;
 }
 
 .tooltip[data-tooltip-for="react-download-button"].bs-tooltip-top .arrow::before {
-  border-top-color: #d1d5db !important;
+    border-top-color: #d1d5db !important;
 }
 
 .tooltip[data-tooltip-for="react-download-button"].bs-tooltip-top .arrow::after {
-  content: '';
-  position: absolute;
-  bottom: 1px;
-  left: 50%;
-  margin-left: -5px;
-  border-width: 5px;
-  border-style: solid;
-  border-color: #ffffff transparent transparent transparent;
+    content: "";
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
 }

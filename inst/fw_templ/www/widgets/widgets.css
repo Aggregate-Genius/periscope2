@@ -1,7 +1,9 @@
-span.periscope-input-label-with-tt, #star, .periscope-input-label-with-tt div {
+span.periscope-input-label-with-tt,
+#star,
+.periscope-input-label-with-tt div {
     display: inline-flex;
 }
 
 #star {
-    color:red;
+    color: red;
 }

@@ -30,7 +30,7 @@ In R, from the package root:
 devtools::install_dev_deps()
 ```
 
-The functional tests and the screenshots also need Node (version 20.11 or later; CI uses Node 24)
+The functional tests and the screenshots also need Node (the `engines` range in `package.json`; CI uses Node 24)
 and Playwright's Chromium.
 Once, in a terminal in the package root:
 

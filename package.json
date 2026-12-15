@@ -3,11 +3,22 @@
   "private": true,
   "description": "JavaScript tooling for periscope2. Not part of the R package.",
   "type": "module",
+  "engines": {
+    "node": "^22.23.0 || ^24.18.0 || >=26.4.0"
+  },
   "scripts": {
+    "lint": "eslint inst tests \"*.mjs\"",
+    "format": "prettier --write \"inst/**/*.{js,css}\" \"tests/**/*.{js,mjs,css}\" \"vignettes/*.css\" \"*.mjs\"",
+    "format:check": "prettier --check \"inst/**/*.{js,css}\" \"tests/**/*.{js,mjs,css}\" \"vignettes/*.css\" \"*.mjs\"",
     "test:e2e": "playwright test --grep-invert @screenshot",
     "screenshots": "node tests/e2e/screenshots.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-es-x": "10.1.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2"
   }
 }

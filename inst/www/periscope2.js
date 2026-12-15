@@ -7,10 +7,10 @@
 // Control busy indicator div in the header
 let busyTimeout;
 
-setInterval(function() {
-    if ($('html').attr('class')=='shiny-busy') {
-        busyTimeout = setTimeout(function() {
-            if ($('html').attr('class')=='shiny-busy') {
+setInterval(function () {
+    if ($('html').attr('class') == 'shiny-busy') {
+        busyTimeout = setTimeout(function () {
+            if ($('html').attr('class') == 'shiny-busy') {
                 $('div.periscope-busy-ind').css('display', 'inline-flex');
                 $('div.periscope-busy-ind').fadeIn(500);
             }
@@ -24,7 +24,6 @@ setInterval(function() {
     }
 }, 100);
 
-
 function initializeReactTableTooltips() {
     // Initialize all downloadable react table tooltips
     $('.periscope-downloadable-react-table-button span.btn-group')
@@ -32,26 +31,26 @@ function initializeReactTableTooltips() {
         .attr('data-tooltip-for', 'react-download-button');
 
     // Add event handler only once
-    $(document).off('show.bs.tooltip.custom').on('show.bs.tooltip.custom', function(e) {
-        var $trigger = $(e.target);
-        var tooltipFor = $trigger.attr('data-tooltip-for');
+    $(document)
+        .off('show.bs.tooltip.custom')
+        .on('show.bs.tooltip.custom', function (e) {
+            var $trigger = $(e.target);
+            var tooltipFor = $trigger.attr('data-tooltip-for');
 
-        if (tooltipFor) {
-            var tooltipInstance = $trigger.data('bs.tooltip');
-            var $tip = $(tooltipInstance.tip);
-            $tip.attr('data-tooltip-for', tooltipFor);
-        }
-    });
+            if (tooltipFor) {
+                var tooltipInstance = $trigger.data('bs.tooltip');
+                var $tip = $(tooltipInstance.tip);
+                $tip.attr('data-tooltip-for', tooltipFor);
+            }
+        });
 }
-
 
 // Apps may call this, so keep it global
 window.initializeReactTableTooltips = initializeReactTableTooltips;
 
-$(document).ready(function() {
+$(document).ready(function () {
     initializeReactTableTooltips();
 });
-
 
 // Resolve bs4Dash alert title and close button issues
 Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
@@ -60,15 +59,21 @@ Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
     var id = '';
 
     if (message.id) {
-        id          = message.id;
+        id = message.id;
         alertTarget = `#${message.id}`;
     } else if (message.selector) {
-        id          = message.selector.replace(/#|\./g, '');
+        id = message.selector.replace(/#|\./g, '');
         alertTarget = message.selector;
     }
 
     // build the tag from options
-    var config = message.options, alertCl, alertTag, iconType, closeButton, titleTag, contentTag;
+    var config = message.options,
+        alertCl,
+        alertTag,
+        iconType,
+        closeButton,
+        titleTag,
+        contentTag;
 
     alertCl = 'alert alert-dismissible';
     if (config.status !== undefined) {
@@ -80,48 +85,53 @@ Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
     }
 
     switch (config.status) {
-        case 'primary': iconType = 'info';
+        case 'primary':
+            iconType = 'info';
             break;
-        case 'danger': iconType = 'ban';
+        case 'danger':
+            iconType = 'ban';
             break;
-        case 'info': iconType = 'info';
+        case 'info':
+            iconType = 'info';
             break;
-        case 'warning': iconType = 'warning';
+        case 'warning':
+            iconType = 'warning';
             break;
-        case 'success': iconType = 'check';
+        case 'success':
+            iconType = 'check';
             break;
-        default: console.warn(`${config.status} does not belong to allowed statuses!`)
+        default:
+            console.warn(`${config.status} does not belong to allowed statuses!`);
     }
 
     closeButton = '';
 
     if (config.closable) {
-        closeButton = '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>'
+        closeButton = '<button type="button" class="close" data-dismiss="alert" aria-hidden="true">x</button>';
     }
 
     const title = config.title;
     if (title) {
-        titleTag = `<h5><i class="icon fa fa-${iconType}"></i>${title}</h5>`
+        titleTag = `<h5><i class="icon fa fa-${iconType}"></i>${title}</h5>`;
         contentTag = config.content;
 
         alertTag = `<div
             id="${id}-alert"
             class="${alertCl}">
             ${closeButton}${titleTag}${contentTag}
-            </div>`
+            </div>`;
     } else {
-        contentTag = `<i class="icon fa fa-${iconType}"></i>${config.content}`
+        contentTag = `<i class="icon fa fa-${iconType}"></i>${config.content}`;
 
         alertTag = `<div
             id="${id}-alert"
             class="${alertCl}">
             ${closeButton}${contentTag}
-            </div>`
+            </div>`;
     }
 
-
     if (config.width !== undefined) {
-        alertTag = `<div class="col-sm-${config.width}">${alertTag}</div>`
+        alertTag = `<div class="col-sm-${config.width}">${alertTag}</div>`;
     }
 
     // add it to the DOM if no existing alert is found in the anchor
@@ -142,7 +152,6 @@ Shiny.addCustomMessageHandler('pcreate-alert', function (message) {
             var alertId = $(this).parent.attr('id');
             $(`#${alertId}.`).trigger('closed.bs.alert');
         });
-
     } else {
         console.warn(`${alertTarget} already has an alert!`);
     }

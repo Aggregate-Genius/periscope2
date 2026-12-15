@@ -14,17 +14,19 @@ import path from 'node:path';
 const e2eDir = import.meta.dirname;
 const packageRoot = path.join(e2eDir, '..', '..');
 
-const screenshotApps = fs.readdirSync(e2eDir, { withFileTypes: true })
+const screenshotApps = fs
+    .readdirSync(e2eDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(e2eDir, entry.name, 'screenshots')))
     .map((entry) => entry.name);
 
 const pngFiles = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => file.endsWith('.png')) : []);
 
-const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]);
+const escapeHtml = (text) =>
+    text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]);
 
 // The two kinds of image, the folder each is in (relative to current/) and its label.
 const kinds = {
-    current:   { dir: '',              label: 'Current' },
+    current: { dir: '', label: 'Current' },
     reference: { dir: '../reference/', label: 'Reference' },
 };
 
@@ -140,14 +142,18 @@ function imageCell(kind, file, present) {
 
 function comparePage(app, referenceFiles, currentFiles) {
     const names = [...new Set([...referenceFiles, ...currentFiles])].sort();
-    const rows = names.map((file) => `
+    const rows = names
+        .map(
+            (file) => `
 <section>
   <h2>${escapeHtml(file)}</h2>
   <div class="pair">
     <figure class="current"><figcaption>Current</figcaption>${imageCell('current', file, currentFiles.includes(file))}</figure>
     <figure class="reference"><figcaption>Reference</figcaption>${imageCell('reference', file, referenceFiles.includes(file))}</figure>
   </div>
-</section>`).join('\n');
+</section>`,
+        )
+        .join('\n');
     const title = `Screenshot review: ${escapeHtml(app)}`;
     // < is escaped so a file name can't end the script element.
     const files = JSON.stringify({ reference: referenceFiles, current: currentFiles }).replace(/</g, '\\u003c');
@@ -230,15 +236,15 @@ for (const app of screenshotApps) {
 }
 
 const result = spawnSync('npx', ['playwright', 'test', '--grep', '@screenshot', ...process.argv.slice(2)], {
-    cwd:   packageRoot,
+    cwd: packageRoot,
     stdio: 'inherit',
     shell: process.platform === 'win32',
 });
 
 for (const app of screenshotApps) {
     const screenshotsDir = path.join(e2eDir, app, 'screenshots');
-    const currentDir     = path.join(screenshotsDir, 'current');
-    const page           = path.join(currentDir, 'compare.html');
+    const currentDir = path.join(screenshotsDir, 'current');
+    const page = path.join(currentDir, 'compare.html');
     fs.writeFileSync(page, comparePage(app, pngFiles(path.join(screenshotsDir, 'reference')), pngFiles(currentDir)));
     console.log(`\nCompare the screenshots: ${path.relative(packageRoot, page)}`);
 }

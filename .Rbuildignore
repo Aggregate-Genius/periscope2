@@ -17,6 +17,7 @@
 ^\.claude$
 ^AGENTS\.md$
 ^CLAUDE\.md$
+^CONTRIBUTING\.md$
 ^migration\.md$
 ^tests/e2e$
 ^package\.json$
@@ -25,3 +26,5 @@
 ^playwright\.config\.mjs$
 ^test-results$
 ^playwright-report$
+^eslint\.config\.mjs$
+^\.prettierrc\.json$
