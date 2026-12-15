@@ -139,17 +139,10 @@ in the New Features, Enhancements or Bug Fixes group.
 
 ## Continuous integration
 
-CI is CircleCI; see `.circleci/config.yml`.
-It runs these jobs on every push:
-
-| Job | What it runs |
-|---|---|
-| `Build-for-r4_2_0` | `R CMD check` on R 4.2 |
-| `Build-for-rLATEST` | `R CMD check` and test coverage on the latest R |
-| `Playwright-tests` | `npm run test:e2e` on the latest R, with Node and Chromium |
-| `JavaScript-lint` | `npm run lint` and `npm run format:check` |
-
-An unformatted JavaScript or CSS file fails the `JavaScript-lint` job, so run `npm run format` before you commit.
+CI is CircleCI; see `.circleci/config.yml` for the jobs.
+It runs the same checks as the commands above, including `npm run format:check`,
+so an unformatted JavaScript or CSS file fails CI.
+Run `npm run format` before you commit.
 
 ## Documentation files
 
