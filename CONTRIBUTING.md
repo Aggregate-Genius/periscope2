@@ -141,8 +141,17 @@ in the New Features, Enhancements or Bug Fixes group.
 ## Continuous integration
 
 CI is CircleCI; see `.circleci/config.yml`.
-It runs the linter and the unit and functional tests, but not `format:check`, so an unformatted file will not fail CI.
-Run `npm run format` before you commit.
+It runs these jobs on every push:
+
+| Job | What it runs |
+|---|---|
+| `Build-for-r4_2_0` | `R CMD check` on R 4.2 |
+| `Build-for-rLATEST` | `R CMD check` and test coverage on the latest R |
+| `Playwright-tests` | `npm run test:e2e` on the latest R, with Node and Chromium |
+| `JavaScript-lint` | `npm run lint` and `npm run format:check` |
+| `JavaScript-unit-tests` | `npm run test:unit` |
+
+An unformatted JavaScript or CSS file fails the `JavaScript-lint` job, so run `npm run format` before you commit.
 
 ## Documentation files
 

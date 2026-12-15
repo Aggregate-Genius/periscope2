@@ -73,7 +73,7 @@ from the package root in a shell, after `npm ci`:
 CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.
 The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and Chromium.
-The `JavaScript-lint` job runs `npm run lint` with Node.
+The `JavaScript-lint` job runs `npm run lint` and `npm run format:check` with Node.
 The `JavaScript-unit-tests` job runs `npm run test:unit` with Node.
 
 ## R code standards

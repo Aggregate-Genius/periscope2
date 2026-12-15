@@ -172,7 +172,8 @@ jobs:
 
 
 
-  # Lints all the JavaScript in the package (inst/, tests/ and the *.mjs configs) with ESLint.
+  # Lints all the JavaScript in the package (inst/, tests/ and the *.mjs configs) with ESLint,
+  # and checks that all the JavaScript and CSS is formatted with Prettier.
   # Needs Node only: the official Node 24 image, the same Node version as the Playwright-tests job.
   JavaScript-lint:
     docker:
@@ -191,6 +192,12 @@ jobs:
       - run:
           name: Run ESLint
           command: npm run lint
+
+      # Runs even when ESLint fails, so one CI run reports both kinds of problem.
+      - run:
+          name: Check formatting with Prettier
+          command: npm run format:check
+          when: always
 
 
 
