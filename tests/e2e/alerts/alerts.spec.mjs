@@ -13,6 +13,7 @@ const cases = [
         icon: 'fa-info',
         title: 'Primary',
         closable: true,
+        content: 'Primary alert content',
     },
     {
         button: 'btn_success',
@@ -21,8 +22,17 @@ const cases = [
         icon: 'fa-check',
         title: 'Success',
         closable: true,
+        content: 'Success alert content',
     },
-    { button: 'btn_info', target: 'alert_info', status: 'info', icon: 'fa-info', title: 'Info', closable: true },
+    {
+        button: 'btn_info',
+        target: 'alert_info',
+        status: 'info',
+        icon: 'fa-info',
+        title: 'Info',
+        closable: true,
+        content: 'Info alert content',
+    },
     {
         button: 'btn_warning',
         target: 'alert_warning',
@@ -30,9 +40,26 @@ const cases = [
         icon: 'fa-warning',
         title: 'Warning',
         closable: true,
+        content: 'Warning alert content',
     },
-    { button: 'btn_danger', target: 'alert_danger', status: 'danger', icon: 'fa-ban', title: 'Danger', closable: true },
-    { button: 'btn_untitled', target: 'alert_untitled', status: 'info', icon: 'fa-info', title: null, closable: true },
+    {
+        button: 'btn_danger',
+        target: 'alert_danger',
+        status: 'danger',
+        icon: 'fa-ban',
+        title: 'Danger',
+        closable: true,
+        content: 'Danger alert content',
+    },
+    {
+        button: 'btn_untitled',
+        target: 'alert_untitled',
+        status: 'info',
+        icon: 'fa-info',
+        title: null,
+        closable: true,
+        content: 'Untitled alert content',
+    },
     {
         button: 'btn_not_closable',
         target: 'alert_not_closable',
@@ -40,6 +67,7 @@ const cases = [
         icon: 'fa-check',
         title: 'Not closable',
         closable: false,
+        content: 'Not closable alert content',
     },
     {
         button: 'btn_width',
@@ -48,6 +76,7 @@ const cases = [
         icon: 'fa-info',
         title: 'Width 6',
         closable: true,
+        content: 'Half-width alert content',
     },
     {
         button: 'btn_selector',
@@ -56,6 +85,7 @@ const cases = [
         icon: 'fa-warning',
         title: 'By selector',
         closable: true,
+        content: 'Selector alert content',
     },
 ];
 
@@ -77,6 +107,7 @@ test.describe('alerts', () => {
             await expect(alert).toHaveClass(new RegExp(`alert-${c.status}`));
             await expect(alert.locator('i.icon')).toHaveClass(new RegExp(c.icon));
             await expect(alert.locator('button.close')).toHaveCount(c.closable ? 1 : 0);
+            await expect(alert).toContainText(c.content);
 
             if (c.title) {
                 await expect(alert.locator('h5')).toHaveText(c.title);
