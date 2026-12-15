@@ -72,6 +72,9 @@ The linter and the formatter cover all the JavaScript and CSS in the package, no
 the app templates in `inst/fw_templ/`, the tests and test apps in `tests/`, `vignettes/style.css`
 and the `*.mjs` configs in the package root.
 Generated files in `docs/` are not checked.
+If you add JavaScript or CSS somewhere not listed here,
+add it to the `lint` and `format` scripts in `package.json` and to the matching block in `eslint.config.mjs`.
+ESLint reports no problems for a file that no block in `eslint.config.mjs` matches, so a missing pattern is easy to miss.
 
 Run these from the package root in a shell, after `npm ci`:
 
