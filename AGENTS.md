@@ -45,7 +45,7 @@ Run from the package root in R:
 - `devtools::check()`: full `R CMD check`, which CI also runs.
 
 Functional tests (Playwright), from the package root in a shell.
-They need R with the package's dependencies, and Node (24.18 or later, or 22.23 or later; CI uses Node 24):
+They need R with the package's dependencies, and Node (the `engines` range in `package.json`; CI uses Node 24):
 
 - `npm ci` and `npx playwright install chromium`: one-time setup.
 - `npm run test:e2e`: run the Playwright tests.

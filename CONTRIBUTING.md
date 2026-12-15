@@ -19,9 +19,8 @@ The "Repository layout" section of [`AGENTS.md`](AGENTS.md) says where things li
 ## Setting up
 
 You need R (4.2 or later) and, for the JavaScript and CSS tooling, Node.
-Use Node 24 (24.18 or later), the version CI uses.
-Node 22.23 or later also works.
-Not all the tools support odd-numbered Node releases, such as 23 and 25.
+Use a Node version in the `engines` range in `package.json`; CI uses Node 24.
+npm warns when you run `npm ci` with a version outside that range.
 
 **R.** In an R session started in the package root:
 
@@ -31,7 +30,6 @@ devtools::install_dev_deps()
 ```
 
 This installs the package's dependencies, including the suggested packages.
-`pkgload`, which the test apps use, comes with devtools.
 
 **Node.** Once, in a terminal in the package root:
 
@@ -42,7 +40,6 @@ npx playwright install chromium
 
 Run `npm ci` again whenever `package.json` or `package-lock.json` changes,
 for example after pulling a branch that changed them.
-`npm ci` installs exactly the versions in `package-lock.json`, so everyone, and CI, gets the same tool versions.
 The Playwright step downloads the browser that the functional tests use.
 You can skip the Node setup if you only change R code.
 
@@ -70,12 +67,9 @@ The JavaScript standards, including the supported browsers, are in [`AGENTS.md`]
 
 ### Linting and formatting
 
-The linter and the formatter cover all the JavaScript and CSS in the package, not only those two files:
-the app templates in `inst/fw_templ/`, the tests and test apps in `tests/`, `vignettes/style.css`
-and the `*.mjs` configs in the package root.
-Generated files in `docs/` are not checked.
-If you add JavaScript or CSS somewhere not listed here,
-add it to the `lint` and `format` scripts in `package.json` and to the matching block in `eslint.config.mjs`.
+The linter and the formatter cover all the JavaScript and CSS in the package, except the generated `docs/`.
+The file patterns are in the `lint` and `format` scripts in `package.json` and in `eslint.config.mjs`.
+If you add JavaScript or CSS somewhere those patterns don't cover, add it to them.
 ESLint reports no problems for a file that no block in `eslint.config.mjs` matches,
 so a missing pattern is easy to miss.
 
@@ -90,13 +84,8 @@ Run these from the package root in a shell, after `npm ci`:
 **Before committing a change to any JavaScript or CSS file, run `npm run format`, then `npm run lint`.**
 Formatting settings are in `.prettierrc.json` and lint rules are in `eslint.config.mjs`.
 
-The linter treats two kinds of JavaScript differently:
-
-- Browser code, which runs in the user's browser: `periscope2.js`, the templates' `custom.js`
-  and the test apps' `*.js` files in `tests/e2e/`.
-  The linter enforces the ES2022 language level described in `AGENTS.md`.
-- Node code: the `*.mjs` configs and the Playwright tests.
-  They run in Node, so the ES2022 limit does not apply.
+The linter holds code that runs in users' browsers to ES2022 (see `AGENTS.md`).
+Node code, such as the configs and the Playwright tests, isn't limited.
 
 If the linter reports a problem, fix the code.
 Do not silence the rule with a comment or a config change unless the team has agreed to it.
