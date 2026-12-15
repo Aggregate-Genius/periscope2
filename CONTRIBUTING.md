@@ -11,7 +11,7 @@ Everything about the end-to-end test apps is in [`tests/e2e/README.md`](tests/e2
 ## What is in the repository
 
 periscope2 is an R package with a small amount of JavaScript and CSS, so there are two toolchains:
-R (devtools, testthat, roxygen2) for the package, and Node (ESLint, Prettier, Playwright) for the JavaScript and CSS.
+R (devtools, testthat, roxygen2) for the package, and Node (ESLint, Prettier, Vitest, Playwright) for the JavaScript and CSS.
 The Node tooling is for development only.
 It is not part of the R package, and `.Rbuildignore` keeps it out of the built package.
 The "Repository layout" section of [`AGENTS.md`](AGENTS.md) says where things live.
@@ -82,6 +82,19 @@ The linter only checks `inst/www/periscope2.js`; it does not check the CSS.
 If the linter reports a problem, fix the code.
 Do not silence the rule with a comment or a config change unless the team has agreed to it.
 
+### Unit tests
+
+The unit tests of `periscope2.js` use Vitest and are in `tests/js/`, one `<name>.test.mjs` file per part of the code.
+They need Node only, not R.
+
+```bash
+npm run test:unit
+```
+
+`npx vitest` runs them in watch mode, which reruns the tests when a file changes.
+`npx vitest run tests/js/<name>.test.mjs` runs one file.
+The settings are in `vitest.config.mjs`.
+
 ### Functional tests and screenshots
 
 Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css` or the app templates in `inst/fw_templ/`,
@@ -103,7 +116,7 @@ are all in [`tests/e2e/README.md`](tests/e2e/README.md).
 | If you changed | Run |
 |---|---|
 | R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()` |
-| `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:e2e` |
+| `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:unit`, `npm run test:e2e` |
 | `periscope2.css` | `npm run format`, `npm run test:e2e`, `npm run screenshots` and review the comparison |
 | App templates (`inst/fw_templ/`) | `devtools::test()`, `npm run test:e2e` |
 
@@ -114,7 +127,7 @@ in the New Features, Enhancements or Bug Fixes group.
 ## Continuous integration
 
 CI is CircleCI; see `.circleci/config.yml`.
-It runs the linter but not `format:check`, so an unformatted file will not fail CI.
+It runs the linter and the unit and functional tests, but not `format:check`, so an unformatted file will not fail CI.
 Run `npm run format` before you commit.
 
 ## Documentation files

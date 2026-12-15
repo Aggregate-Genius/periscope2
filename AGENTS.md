@@ -24,6 +24,7 @@ and `create_application()`, which generates a new app from the templates in `ins
   run with `Rscript tests/e2e/launcher.R <app> [port]`.
   They are the reference for how each feature should behave.
   See `tests/e2e/README.md`.
+- `tests/js/`: Vitest unit tests of `periscope2.js`, in `*.test.mjs` files.
 - `tests/testthat/`: unit tests.
   Tests that need an app (such as the sidebar conversion tests) create one from the current templates
   with `create_application()` in a temp folder.
@@ -42,6 +43,11 @@ Run from the package root in R:
 - `devtools::test()`: run the unit tests.
   `devtools::test(filter = "downloadable_react_table")` runs one file.
 - `devtools::check()`: full `R CMD check`, as CI runs it.
+
+Unit tests of the package JavaScript (Vitest), from the package root in a shell, after `npm ci`.
+They need Node only:
+
+- `npm run test:unit`: run the Vitest tests in `tests/js/` (`vitest.config.mjs`).
 
 Functional tests (Playwright), from the package root in a shell.
 They need R with the package's dependencies, and Node:
@@ -65,6 +71,7 @@ CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.
 The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and Chromium.
 The `JavaScript-lint` job runs `npm run lint` with Node.
+The `JavaScript-unit-tests` job runs `npm run test:unit` with Node.
 
 ## R code standards
 
@@ -174,6 +181,7 @@ JavaScript tests:
 
 - Unit tests use Vitest.
   They import functions from `periscope2.js` directly.
+  Each test file is `tests/js/<name>.test.mjs`.
 - Functional tests use Playwright against the `tests/e2e/` apps.
   Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
 - A test for a known bug checks the correct behavior and is marked `test.fail()` (Playwright) or `it.fails` (Vitest).

@@ -7,6 +7,7 @@
     "lint": "eslint inst/www/periscope2.js",
     "format": "prettier --write inst/www/periscope2.js inst/www/periscope2.css",
     "format:check": "prettier --check inst/www/periscope2.js inst/www/periscope2.css",
+    "test:unit": "vitest run",
     "test:e2e": "playwright test --grep-invert @screenshot",
     "screenshots": "node tests/e2e/screenshots.mjs"
   },
@@ -16,6 +17,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-es-x": "10.1.0",
     "globals": "17.15.0",
-    "prettier": "3.10.2"
+    "prettier": "3.10.2",
+    "vitest": "5.1.2"
   }
 }
