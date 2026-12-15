@@ -19,15 +19,19 @@ The "Repository layout" section of [`AGENTS.md`](AGENTS.md) says where things li
 ## Setting up
 
 You need R (4.2 or later) and, for the JavaScript and CSS tooling, Node.
-The Node version to use is in the setup section of [`tests/e2e/README.md`](tests/e2e/README.md).
+Use Node 24 (24.18 or later), the version CI uses.
+Node 22.23 or later also works.
+Not all the tools support odd-numbered Node releases, such as 23 and 25.
 
 **R.** In an R session started in the package root:
 
 ```r
+install.packages("devtools")
 devtools::install_dev_deps()
 ```
 
-This installs the package's dependencies, including the suggested packages and `pkgload`.
+This installs the package's dependencies, including the suggested packages.
+`pkgload`, which the test apps use, comes with devtools.
 
 **Node.** Once, in a terminal in the package root:
 
@@ -50,7 +54,7 @@ Run these from the package root in R:
 | `devtools::load_all()` | Load the package source while you work, with no reinstall |
 | `devtools::document()` | After changing roxygen comments. Regenerates `man/` and `NAMESPACE` |
 | `devtools::test()` | Run the unit tests. `devtools::test(filter = "downloadable_react_table")` runs one test file |
-| `devtools::check()` | The full `R CMD check`, as CI runs it. Run before opening a pull request |
+| `devtools::check()` | The full `R CMD check`, which CI also runs. Run before opening a pull request |
 
 The code standards (indentation, `pkg::fun()` calls, roxygen conventions, testing guidelines) are in [`AGENTS.md`](AGENTS.md).
 
@@ -111,7 +115,9 @@ The settings are in `vitest.config.mjs`.
 
 Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css` or the app templates in `inst/fw_templ/`,
 and before opening a pull request with such a change.
-For R-only changes, the unit tests are enough.
+Also run them after a change to R code behind a feature that has a test app in `tests/e2e/`,
+such as `createPSAlert()`, `downloadableReactTable` or the way `create_application()` builds an app.
+For other R changes, the unit tests are enough.
 
 ```bash
 npm run test:e2e
@@ -127,7 +133,7 @@ are all in [`tests/e2e/README.md`](tests/e2e/README.md).
 
 | If you changed | Run |
 |---|---|
-| R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()` |
+| R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()`, and `npm run test:e2e` if a test app covers the feature |
 | `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:unit`, `npm run test:e2e` |
 | Unit tests (`tests/js/`) | `npm run format`, `npm run lint`, `npm run test:unit` |
 | `periscope2.css` | `npm run format`, `npm run test:e2e`, `npm run screenshots` and review the comparison |
