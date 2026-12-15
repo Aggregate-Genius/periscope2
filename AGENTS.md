@@ -24,8 +24,6 @@ and `create_application()`, which generates a new app from the templates in `ins
   run with `Rscript tests/e2e/launcher.R <app> [port]`.
   They are the reference for how each feature should behave.
   See `tests/e2e/README.md`.
-- `tests/js/`: Vitest unit tests of `periscope2.js`, in `*.test.mjs` files,
-  with `setup.mjs` (the simulated page) and `helpers.mjs` (`loadPeriscope2()` and the Shiny stand-in).
 - `tests/testthat/`: unit tests.
   Tests that need an app (such as the sidebar conversion tests) create one from the current templates
   with `create_application()` in a temp folder.
@@ -44,11 +42,6 @@ Run from the package root in R:
 - `devtools::test()`: run the unit tests.
   `devtools::test(filter = "downloadable_react_table")` runs one file.
 - `devtools::check()`: full `R CMD check`, as CI runs it.
-
-Unit tests of the package JavaScript (Vitest), from the package root in a shell, after `npm ci`.
-They need Node only:
-
-- `npm run test:unit`: run the Vitest tests in `tests/js/` (`vitest.config.mjs`).
 
 Functional tests (Playwright), from the package root in a shell.
 They need R with the package's dependencies, and Node:
@@ -75,7 +68,6 @@ CI is CircleCI (`.circleci/config.yml`).
 It builds and checks the package on R 4.2 and the latest R, and reports coverage on the latest R.
 The `Playwright-tests` job runs `npm run test:e2e` on the latest R with Node and Chromium.
 The `JavaScript-lint` job runs `npm run lint` and `npm run format:check` with Node.
-The `JavaScript-unit-tests` job runs `npm run test:unit` with Node.
 
 ## R code standards
 
@@ -183,19 +175,14 @@ JavaScript standards:
 
 JavaScript tests:
 
-- Unit tests use Vitest.
-  They import functions from `periscope2.js` directly.
-  Each test file is `tests/js/<name>.test.mjs`.
-  They run in Node, so the ES2022 limit does not apply to them,
-  but the other standards above do, and `npm run lint` checks them.
-- Until `periscope2.js` exports its functions, a unit test loads the whole file with `loadPeriscope2()`
-  from `tests/js/helpers.mjs` and drives it through the Shiny stand-in that it returns.
-  The tests run in a simulated browser (jsdom) with jQuery and Bootstrap at the versions apps use,
-  set up in `tests/js/setup.mjs`.
-  Timers are faked, so a test moves time on with `vi.advanceTimersByTime()`.
-- Functional tests use Playwright against the `tests/e2e/` apps.
+- The package JavaScript is tested with Playwright against the `tests/e2e/` apps.
   Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
-- A test for a known bug checks the correct behavior and is marked `test.fail()` (Playwright) or `it.fails` (Vitest).
+  There are no JavaScript unit tests.
+  `periscope2.js` exports no functions, and its code is wiring between Shiny and the page,
+  which the Playwright tests check in a real browser with the real R side.
+- The Playwright tests run in Node, so the ES2022 limit does not apply to them,
+  but the other standards above do, and `npm run lint` checks them.
+- A test for a known bug checks the correct behavior and is marked `test.fail()`.
   It passes while the bug is there.
   Remove the marker in the commit that fixes the bug.
 - Comparing screenshots with the references is a review step, not a test: look at both and judge whether they match.

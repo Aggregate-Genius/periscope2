@@ -11,7 +11,7 @@ Everything about the end-to-end test apps is in [`tests/e2e/README.md`](tests/e2
 ## What is in the repository
 
 periscope2 is an R package with a small amount of JavaScript and CSS, so there are two toolchains:
-R (devtools, testthat, roxygen2) for the package, and Node (ESLint, Prettier, Vitest, Playwright) for the JavaScript and CSS.
+R (devtools, testthat, roxygen2) for the package, and Node (ESLint, Prettier, Playwright) for the JavaScript and CSS.
 The Node tooling is for development only.
 It is not part of the R package, and `.Rbuildignore` keeps it out of the built package.
 The "Repository layout" section of [`AGENTS.md`](AGENTS.md) says where things live.
@@ -101,42 +101,17 @@ so a few of the style rules are off for them until they are.
 If the linter reports a problem, fix the code.
 Do not silence the rule with a comment or a config change unless the team has agreed to it.
 
-### Unit tests
-
-The unit tests of `periscope2.js` use Vitest and are in `tests/js/`, one `<name>.test.mjs` file per part of the code.
-They need Node only, not R.
-
-```bash
-npm run test:unit
-```
-
-`npx vitest` runs them in watch mode, which reruns the tests when a file changes.
-`npx vitest run tests/js/<name>.test.mjs` runs one file.
-The settings are in `vitest.config.mjs`.
-
-The tests run in a simulated browser (jsdom) that is set up like an app's page:
-
-- `tests/js/setup.mjs` adds jQuery and Bootstrap (with Popper) before each test file.
-  Their versions in `package.json` match the ones apps get from shiny and bs4Dash.
-  When a new version of shiny or bs4Dash changes them, change them in `package.json` too.
-- `loadPeriscope2()` in `tests/js/helpers.mjs` loads a fresh copy of `periscope2.js`
-  and returns a stand-in for the `Shiny` object.
-  `receiveMessage(type, message)` delivers a custom message as the server would,
-  and `setInputValue` records the input values that `periscope2.js` sets, for checking with `expect()`.
-- Timers are faked, so the busy indicator's polling and the `$(document).ready()` code run
-  only when a test moves time on with `vi.advanceTimersByTime()`.
-  Call `vi.useRealTimers()` in `afterEach()`.
-
-`tests/js/alerts.test.mjs` is an example to start from.
-A test for a known bug checks the correct behavior and is marked `it.fails`, as described in `AGENTS.md`.
-
 ### Functional tests and screenshots
+
+The package JavaScript is tested only with the Playwright tests, against the test apps in `tests/e2e/`.
+It has no unit tests: `periscope2.js` exports no functions,
+and its code is wiring between Shiny and the page, which is best checked in a real browser with the real R side.
 
 Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css` or the app templates in `inst/fw_templ/`,
 and before opening a pull request with such a change.
 Also run them after a change to R code behind a feature that has a test app in `tests/e2e/`,
 such as `createPSAlert()`, `downloadableReactTable` or the way `create_application()` builds an app.
-For other R changes, the unit tests are enough.
+For other R changes, the R unit tests are enough.
 
 ```bash
 npm run test:e2e
@@ -153,8 +128,7 @@ are all in [`tests/e2e/README.md`](tests/e2e/README.md).
 | If you changed | Run |
 |---|---|
 | R code | `devtools::document()` (if roxygen changed), `devtools::test()`, `devtools::check()`, and `npm run test:e2e` if a test app covers the feature |
-| `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:unit`, `npm run test:e2e` |
-| Unit tests (`tests/js/`) | `npm run format`, `npm run lint`, `npm run test:unit` |
+| `periscope2.js` | `npm run format`, `npm run lint`, `npm run test:e2e` |
 | `periscope2.css` | `npm run format`, `npm run test:e2e`, `npm run screenshots` and review the comparison |
 | App templates (`inst/fw_templ/`) | `npm run format`, `npm run lint`, `devtools::test()`, `npm run test:e2e` |
 | Any other JavaScript or CSS | `npm run format`, `npm run lint` (for JavaScript) |
@@ -174,7 +148,6 @@ It runs these jobs on every push:
 | `Build-for-rLATEST` | `R CMD check` and test coverage on the latest R |
 | `Playwright-tests` | `npm run test:e2e` on the latest R, with Node and Chromium |
 | `JavaScript-lint` | `npm run lint` and `npm run format:check` |
-| `JavaScript-unit-tests` | `npm run test:unit` |
 
 An unformatted JavaScript or CSS file fails the `JavaScript-lint` job, so run `npm run format` before you commit.
 

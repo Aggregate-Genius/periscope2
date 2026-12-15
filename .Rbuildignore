@@ -27,6 +27,4 @@
 ^test-results$
 ^playwright-report$
 ^eslint\.config\.mjs$
-^vitest\.config\.mjs$
-^tests/js$
 ^\.prettierrc\.json$
