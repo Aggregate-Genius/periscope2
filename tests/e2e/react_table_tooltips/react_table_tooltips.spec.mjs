@@ -56,7 +56,9 @@ test.describe('react table download button tooltips', () => {
         await expect(tooltip).toHaveText('Download table C', { timeout: 2000 });
     });
 
-    test('D: table added after page load shows a Bootstrap tooltip when the app calls initializeReactTableTooltips()', async ({ page }) => {
+    test('D: table added after page load shows a Bootstrap tooltip when the app calls initializeReactTableTooltips()', async ({
+        page,
+    }) => {
         await page.click('#add_later_init');
         const tooltip = await hoverDownloadButton(page, 'table_later_init');
         await expect(tooltip).toHaveText('Download table D');

@@ -51,7 +51,10 @@ test.describe('layout and package CSS', () => {
         const button = page.locator('#layout_download_multi-downloadFileList');
         await button.click();
         await expect(page.locator('#layout_download_multi-testList')).toBeVisible();
-        await expect(page.locator('#layout_download_multi-testList .periscope-download-choice')).toHaveText(['csv', 'tsv']);
+        await expect(page.locator('#layout_download_multi-testList .periscope-download-choice')).toHaveText([
+            'csv',
+            'tsv',
+        ]);
     });
 });
 

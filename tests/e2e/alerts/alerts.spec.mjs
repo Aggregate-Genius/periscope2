@@ -6,15 +6,57 @@ import { test, expect } from '@playwright/test';
 import { openApp, collectConsole } from '../helpers.mjs';
 
 const cases = [
-    { button: 'btn_primary', target: 'alert_primary', status: 'primary', icon: 'fa-info', title: 'Primary', closable: true },
-    { button: 'btn_success', target: 'alert_success', status: 'success', icon: 'fa-check', title: 'Success', closable: true },
+    {
+        button: 'btn_primary',
+        target: 'alert_primary',
+        status: 'primary',
+        icon: 'fa-info',
+        title: 'Primary',
+        closable: true,
+    },
+    {
+        button: 'btn_success',
+        target: 'alert_success',
+        status: 'success',
+        icon: 'fa-check',
+        title: 'Success',
+        closable: true,
+    },
     { button: 'btn_info', target: 'alert_info', status: 'info', icon: 'fa-info', title: 'Info', closable: true },
-    { button: 'btn_warning', target: 'alert_warning', status: 'warning', icon: 'fa-warning', title: 'Warning', closable: true },
+    {
+        button: 'btn_warning',
+        target: 'alert_warning',
+        status: 'warning',
+        icon: 'fa-warning',
+        title: 'Warning',
+        closable: true,
+    },
     { button: 'btn_danger', target: 'alert_danger', status: 'danger', icon: 'fa-ban', title: 'Danger', closable: true },
     { button: 'btn_untitled', target: 'alert_untitled', status: 'info', icon: 'fa-info', title: null, closable: true },
-    { button: 'btn_not_closable', target: 'alert_not_closable', status: 'success', icon: 'fa-check', title: 'Not closable', closable: false },
-    { button: 'btn_width', target: 'alert_width', status: 'primary', icon: 'fa-info', title: 'Width 6', closable: true },
-    { button: 'btn_selector', target: 'alert_selector', status: 'warning', icon: 'fa-warning', title: 'By selector', closable: true },
+    {
+        button: 'btn_not_closable',
+        target: 'alert_not_closable',
+        status: 'success',
+        icon: 'fa-check',
+        title: 'Not closable',
+        closable: false,
+    },
+    {
+        button: 'btn_width',
+        target: 'alert_width',
+        status: 'primary',
+        icon: 'fa-info',
+        title: 'Width 6',
+        closable: true,
+    },
+    {
+        button: 'btn_selector',
+        target: 'alert_selector',
+        status: 'warning',
+        icon: 'fa-warning',
+        title: 'By selector',
+        closable: true,
+    },
 ];
 
 // The cell next to the alert's name in the server values table
@@ -118,7 +160,9 @@ test.describe('alerts', () => {
         await page.click('#btn_selector');
         await expect(page.locator('#alert_selector .alert')).toHaveCount(1);
         await page.click('#btn_selector');
-        await expect.poll(() => messages.warnings, { timeout: 2000 }).toContain('#alert_selector already has an alert!');
+        await expect
+            .poll(() => messages.warnings, { timeout: 2000 })
+            .toContain('#alert_selector already has an alert!');
         await expect(page.locator('#alert_selector .alert')).toHaveCount(1);
     });
 });
