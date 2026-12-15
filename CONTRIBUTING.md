@@ -98,9 +98,6 @@ The linter treats two kinds of JavaScript differently:
 - Node code: the `*.mjs` configs and the Playwright tests.
   They run in Node, so the ES2022 limit does not apply.
 
-`periscope2.js` and the sample app's `custom.js` have not been modernized yet,
-so a few of the style rules are off for them until they are.
-
 If the linter reports a problem, fix the code.
 Do not silence the rule with a comment or a config change unless the team has agreed to it.
 
@@ -158,6 +155,6 @@ An unformatted JavaScript or CSS file fails the `JavaScript-lint` job, so run `n
 
 - `man/` and `docs/` are generated.
   Change the roxygen comments or the vignettes, and regenerate.
-- In the developer docs (`AGENTS.md`, this file, `migration.md`, `tests/e2e/README.md` and new files like them),
+- In the developer docs (`AGENTS.md`, this file, `tests/e2e/README.md` and new files like them),
   put each sentence on its own line, as described in `AGENTS.md`.
   `README.md`, `NEWS.md` and the vignettes keep one line per paragraph.
