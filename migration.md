@@ -9,7 +9,7 @@ Remove this file when the work is finished.
 1. **Restructure:** move the package JavaScript and CSS out of generated apps' `custom.js` and `custom.css`
    into package files loaded automatically.
 2. **Migration support:** a startup check and an upgrade guide for existing apps.
-3. **Tests and modernization:** add JavaScript tooling, fix the known bugs, add JavaScript unit tests,
+3. **Tests and modernization:** add JavaScript tooling, fix the known bugs,
    then modernize the JavaScript to ES2022.
 
 All three are released together in 0.5.0.
@@ -24,10 +24,9 @@ All three are released together in 0.5.0.
   It is excluded from the R package build and deleted before 0.5.0 is released.
 - Each step is its own pull request into `can-dev-modernization`.
 - Tests and modernization are done in this order:
-  1. tooling (ESLint, Prettier and the linter's CircleCI job)
+  1. tooling (ESLint, Prettier and the CircleCI job that runs them)
   2. the bug fixes, each its own task and pull request (see Bugs to fix)
-  3. the JavaScript unit tests and their CircleCI job
-  4. modernization of the code the bug fixes have not already changed
+  3. modernization of the code the bug fixes have not already changed
 - The `tests/e2e/` test apps and a Playwright baseline on the current JavaScript come first, before the restructure,
   so they can show the restructure did not change behavior.
 
@@ -70,20 +69,16 @@ All three are released together in 0.5.0.
 
 ### Tests and modernization
 
-- Tooling: ESLint pinned to ES2022 with `eslint-plugin-es-x`, and Prettier.
+- Tooling: ESLint, with browser code pinned to ES2022 by `eslint-plugin-es-x`, and Prettier.
+  Both cover all the JavaScript and CSS in the package, not only `periscope2.js` and `periscope2.css`.
 - CSS is formatted with Prettier only.
   No CSS linter, and no CSS rule changes.
-- Unit tests: Vitest.
-  Functional tests: Playwright against running Shiny apps.
+- Tests: Playwright against running Shiny apps, the `tests/e2e/` apps.
+  There are no JavaScript unit tests (see Decision log).
 - Tests lock in only behavior that will stay the same.
   Behavior being changed or fixed is tested against the new behavior.
-- Tests replace only the surroundings (the Shiny object, timers)
-  and run the package code with real jQuery and Bootstrap.
-- Bugs are fixed in their own pull requests, before the unit tests (see Bugs to fix).
-  The unit tests then test the fixed behavior, so none of them needs an expected-failure marker.
-- The unit tests come before modernization,
-  so the syntax changes are checked against tests written for the code as it was.
-- Modernize in small steps, re-running the tests after each.
+- Bugs are fixed in their own pull requests, before modernization (see Bugs to fix).
+- Modernize in small steps, re-running the linter and the Playwright tests after each.
   jQuery stays.
 - The busy indicator's polling is replaced with Shiny's busy and idle events, in the busy indicator's bug fix.
 - Download button tooltips are set up once on the page body with Bootstrap's `selector` option,
@@ -103,13 +98,12 @@ All three are released together in 0.5.0.
   `downloadableTable` and `downloadablePlot` download buttons keep the browser's plain tooltip, as today.
 - The README states the minimum browsers: Chrome/Edge 94, Firefox 93 and Safari 16.4,
   the first versions that support all of ES2022 (from MDN's compatibility data).
-- Node tooling (`package.json`, ESLint, Prettier, Vitest and Playwright configs) lives at the repo root.
+- Node tooling (`package.json`, ESLint, Prettier and Playwright configs) lives at the repo root.
   Each file is excluded from the R package build, and `node_modules/` is git-ignored.
-- Vitest loads the jQuery and Bootstrap files that bs4Dash ships, so tests use the versions apps load.
-- CI: separate CircleCI jobs run the linter, the Vitest tests and the Playwright tests, alongside the existing R jobs.
+- CI: separate CircleCI jobs run the linter and the Playwright tests, alongside the existing R jobs.
   The `Playwright-tests` job is added with the test apps: it runs on `rocker/verse:latest`,
   installs Node 24, the R packages the apps need and Chromium, then runs `npm run test:e2e`.
-  The linter job comes with the tooling, and the Vitest job with the unit tests.
+  The `JavaScript-lint` job comes with the tooling: it runs ESLint and Prettier's format check.
 - Playwright in CI checks page content and behavior only.
   Screenshot comparison against reference images is a local, Claude-assisted review step,
   because fonts render differently on Mac and Linux.
@@ -141,7 +135,7 @@ A bug that has no Playwright test gets one with its fix.
 - **Tooling:** no fixes.
   The bug fixes start after it is merged,
   because Prettier's first run reformats the whole of `periscope2.js` and would conflict with every fix.
-- **Bug fixes, after the tooling and before the unit tests:** one task and pull request per bug.
+- **Bug fixes, after the tooling and before modernization:** one task and pull request per bug.
   - Alerts: the close button fix first, then the `selector` fix, because both change the same lines.
     The unknown status fix changes other lines and can run alongside them.
   - Download button tooltips: the fix for tables added after the page loads also fixes tables with one download type,
@@ -151,8 +145,6 @@ A bug that has no Playwright test gets one with its fix.
   - Busy indicator: the three remaining bugs are fixed together,
     by replacing the polling with Shiny's busy and idle events.
     Independent of the other fixes.
-- **Unit tests:** no fixes.
-  Every known bug is fixed by then, so no unit test needs an `it.fails` marker.
 - **Modernization:** no fixes.
   Behavior does not change.
 
@@ -276,3 +268,28 @@ Decisions made during the work, newest last.
   so they are left off and turned on in the JavaScript modernization.
   They are listed, commented out, in `eslint.config.mjs`.
 - The CircleCI linter job runs ESLint only, in the official `node:24` image.
+- ESLint and Prettier cover all the JavaScript and CSS in the package, not only `periscope2.js` and `periscope2.css`:
+  the app templates, the tests and test apps in `tests/`, `vignettes/style.css` and the `*.mjs` configs.
+  Generated files in `docs/` are left out.
+  Browser code (`inst/` and the test apps' `*.js`) is limited to ES2022.
+  Node code (the configs and the Playwright tests) is not.
+- `no-var`, `prefer-const`, `prefer-arrow-callback` and `eqeqeq` are on for all the JavaScript,
+  except `periscope2.js` and the sample app's `custom.js`, which have not been modernized yet.
+  They are off for those two files until the JavaScript modernization.
+  This replaces the earlier entry that left them off everywhere.
+- es-x's `aggressive` setting flags every `forEach`, `map`, `filter` and so on as an ES2025 iterator helper
+  unless the code shows it is called on an array, so a NodeList or a jQuery object is flagged.
+  The iterator helper rules for the 8 names that are also array methods are turned off.
+  `drop`, `take` and `toArray` are still flagged, and so is every other method newer than ES2022.
+  Turning `aggressive` off would have stopped flagging those as well, such as `findLast()` and `toSorted()`.
+- The CircleCI linter job also runs Prettier's format check, so an unformatted file fails CI.
+  This replaces the earlier entry that it runs ESLint only.
+- No JavaScript unit tests.
+  `periscope2.js` exports no functions, and its three features (the busy indicator, the alert handler
+  and the download button tooltips) are wiring between Shiny and the page.
+  The Playwright tests check all of it, and each planned bug fix, in a real browser with the real R side.
+  Unit tests could only drive the whole file through a stand-in for Shiny, so they would mostly repeat them,
+  while adding jsdom, pinned copies of jQuery and Bootstrap, and a Shiny stand-in to maintain.
+  Vitest was set up and then removed.
+  This replaces the plan for a unit test step between the bug fixes and modernization,
+  and the earlier entry that places the unit tests before modernization.
