@@ -103,9 +103,10 @@ export default [
         },
         rules: modernRules,
     },
-    // The Playwright tests pass functions to page.evaluate(), which run in the browser.
+    // Tests that also use the browser's globals: the Vitest unit tests run in a simulated browser (jsdom),
+    // and the Playwright tests pass functions to page.evaluate(), which run in the browser.
     {
-        files: ['tests/e2e/**/*.mjs'],
+        files: ['tests/js/**/*.mjs', 'tests/e2e/**/*.mjs'],
         languageOptions: {
             globals: {
                 ...globals.browser,

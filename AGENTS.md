@@ -24,7 +24,8 @@ and `create_application()`, which generates a new app from the templates in `ins
   run with `Rscript tests/e2e/launcher.R <app> [port]`.
   They are the reference for how each feature should behave.
   See `tests/e2e/README.md`.
-- `tests/js/`: Vitest unit tests of `periscope2.js`, in `*.test.mjs` files.
+- `tests/js/`: Vitest unit tests of `periscope2.js`, in `*.test.mjs` files,
+  with `setup.mjs` (the simulated page) and `helpers.mjs` (`loadPeriscope2()` and the Shiny stand-in).
 - `tests/testthat/`: unit tests.
   Tests that need an app (such as the sidebar conversion tests) create one from the current templates
   with `create_application()` in a temp folder.
@@ -187,6 +188,11 @@ JavaScript tests:
   Each test file is `tests/js/<name>.test.mjs`.
   They run in Node, so the ES2022 limit does not apply to them,
   but the other standards above do, and `npm run lint` checks them.
+- Until `periscope2.js` exports its functions, a unit test loads the whole file with `loadPeriscope2()`
+  from `tests/js/helpers.mjs` and drives it through the Shiny stand-in that it returns.
+  The tests run in a simulated browser (jsdom) with jQuery and Bootstrap at the versions apps use,
+  set up in `tests/js/setup.mjs`.
+  Timers are faked, so a test moves time on with `vi.advanceTimersByTime()`.
 - Functional tests use Playwright against the `tests/e2e/` apps.
   Each app has its tests in `tests/e2e/<app>/<app>.spec.mjs`.
 - A test for a known bug checks the correct behavior and is marked `test.fail()` (Playwright) or `it.fails` (Vitest).

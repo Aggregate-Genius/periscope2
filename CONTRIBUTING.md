@@ -114,6 +114,22 @@ npm run test:unit
 `npx vitest run tests/js/<name>.test.mjs` runs one file.
 The settings are in `vitest.config.mjs`.
 
+The tests run in a simulated browser (jsdom) that is set up like an app's page:
+
+- `tests/js/setup.mjs` adds jQuery and Bootstrap (with Popper) before each test file.
+  Their versions in `package.json` match the ones apps get from shiny and bs4Dash.
+  When a new version of shiny or bs4Dash changes them, change them in `package.json` too.
+- `loadPeriscope2()` in `tests/js/helpers.mjs` loads a fresh copy of `periscope2.js`
+  and returns a stand-in for the `Shiny` object.
+  `receiveMessage(type, message)` delivers a custom message as the server would,
+  and `setInputValue` records the input values that `periscope2.js` sets, for checking with `expect()`.
+- Timers are faked, so the busy indicator's polling and the `$(document).ready()` code run
+  only when a test moves time on with `vi.advanceTimersByTime()`.
+  Call `vi.useRealTimers()` in `afterEach()`.
+
+`tests/js/alerts.test.mjs` is an example to start from.
+A test for a known bug checks the correct behavior and is marked `it.fails`, as described in `AGENTS.md`.
+
 ### Functional tests and screenshots
 
 Run the Playwright tests before and after any change to `periscope2.js`, `periscope2.css` or the app templates in `inst/fw_templ/`,
