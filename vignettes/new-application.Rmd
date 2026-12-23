@@ -246,8 +246,10 @@ This generates a default sample application optionally with a left/right sidebar
 ## Step 2: Run
 
 ```{r, eval=F}
-runApp(paste(app_dir, 'mytestapp', sep = .Platform$file.sep))
+shiny::runApp(paste(app_dir, 'mytestapp', sep = .Platform$file.sep))
 ```
+
+*Note*: Running the sample application requires optional packages not installed with *periscope2* (`canvasXpress`, `colourpicker`, `dplyr`, `DT`, `ggplot2`, `glue`, `lattice`, `shinyjs`, and `waiter`). If any are missing, `create_application(..., sample_app = TRUE)` warns and prints the `install.packages()` command to install them.
 
 The application will run in either the viewer or browser (depending on system
 preferences/settings).  It will contain help text, test buttons, a sample log,
@@ -285,7 +287,7 @@ This generates a default blank application optionally with a left/right sidebar 
 ## Step 2: Run (optional)
 
 ```{r, eval=F}
-runApp('mytestapp', appDir = app_dir)
+shiny::runApp('mytestapp', appDir = app_dir)
 ```
 
 It is recommended to run the empty application after creation to ensure a proper setup before beginning to customize the application.
