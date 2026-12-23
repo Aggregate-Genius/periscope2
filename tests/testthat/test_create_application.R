@@ -264,3 +264,34 @@ test_that("create_application invalid right sidebar", {
                    "'right_sidebar' must have valid boolean value. Setting 'right_sidebar' to default value 'FALSE'")
     expect_cleanup_create_new_application(appTemp)
 })
+
+test_that("vignettes qualify runApp with shiny:: and document canvasXpress for sample apps", {
+    vignettes_dir <- file.path("..", "..", "vignettes")
+    skip_if_not(dir.exists(vignettes_dir), "vignettes directory not present")
+
+    rmd_files <- list.files(vignettes_dir, pattern = "\\.Rmd$", full.names = TRUE)
+    expect_true(length(rmd_files) > 0)
+
+    for (rmd in rmd_files) {
+        content <- paste(readLines(rmd, warn = FALSE), collapse = "\n")
+        expect_false(
+            grepl("(?<!shiny::)\\brunApp\\s*\\(", content, perl = TRUE),
+            info = paste("Unqualified runApp() call in", basename(rmd))
+        )
+        if (grepl("sample_app\\s*=\\s*TRUE", content, perl = TRUE)) {
+            expect_true(
+                grepl("shiny::runApp\\s*\\(", content, perl = TRUE),
+                info = paste("Missing shiny::runApp() in", basename(rmd))
+            )
+            expect_true(
+                grepl("canvasXpress", content, fixed = TRUE),
+                info = paste("Missing canvasXpress requirement note in", basename(rmd))
+            )
+        }
+    }
+
+    new_app_content <- paste(readLines(file.path(vignettes_dir, "new-application.Rmd"), warn = FALSE), collapse = "\n")
+    sample_section  <- sub(".*# Creating a Sample Application", "", new_app_content)
+    sample_section  <- sub("# Creating your Application.*", "", sample_section)
+    expect_true(grepl("canvasXpress", sample_section, fixed = TRUE))
+})

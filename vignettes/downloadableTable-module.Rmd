@@ -193,8 +193,10 @@ library(periscope2)
 
 app_dir = tempdir()
 create_application(name = 'mysampleapp', location = app_dir, sample_app = TRUE)
-runApp(paste(app_dir, 'mysampleapp', sep = .Platform$file.sep))
+shiny::runApp(paste(app_dir, 'mysampleapp', sep = .Platform$file.sep))
 ```
+
+*Note*: Running the sample application requires optional packages not installed with *periscope2* (`canvasXpress`, `colourpicker`, `dplyr`, `DT`, `ggplot2`, `glue`, `lattice`, `shinyjs`, and `waiter`); `create_application` warns about any missing packages and prints the `install.packages()` command.
 
 <br>
 
